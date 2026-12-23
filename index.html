@@ -38,6 +38,46 @@ summary{padding:12px;color:var(--vio);cursor:pointer}#relics{display:grid;grid-t
 #codeIn{width:9em;text-transform:uppercase;user-select:text;-webkit-user-select:text}#code{letter-spacing:6px}
 #wait{position:absolute;left:0;right:0;top:45%;text-align:center;pointer-events:none;color:var(--amber);text-shadow:0 0 6px #000;font-size:18px}
 #branch .sel{background:var(--amber);color:#1b1230}#extBody button{margin:4px}textarea{width:100%;height:120px;background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:12px;padding:10px;user-select:text;-webkit-user-select:text;touch-action:auto}
+
+/* ===== REWORKED MAIN MENU ===== */
+#start{padding:clamp(14px,3vh,30px) 18px;align-items:flex-start;justify-content:center;background:radial-gradient(ellipse at 50% 12%,#493b87a8 0%,#201d4be8 34%,#090d20f7 78%),linear-gradient(145deg,#11152d,#090b19);isolation:isolate}
+#start:before,#start:after{content:"";position:fixed;pointer-events:none;z-index:-1;border-radius:50%;filter:blur(2px)}
+#start:before{width:min(72vw,520px);aspect-ratio:1;top:-28%;left:50%;transform:translateX(-50%);border:1px solid #a99aff35;box-shadow:0 0 70px #816cff28,inset 0 0 65px #8e75ff1c}
+#start:after{width:240px;height:240px;right:-110px;bottom:4%;background:#32c5e51a;filter:blur(55px)}
+#start>.box{width:min(100%,560px);max-width:560px;margin:auto;text-align:center;padding:clamp(18px,3vw,30px);border:1px solid #8e8bd54a;border-radius:28px;background:linear-gradient(155deg,#171b38eF,#0d1128f2 70%);box-shadow:0 24px 80px #02040db3, inset 0 1px #ffffff12;position:relative;overflow:visible}
+#start>.box:before{content:"✦  ЗА ПРЕДЕЛАМИ ИЗВЕСТНОГО  ✦";display:block;color:#9e9bd5;font:600 9px/1.5 system-ui;letter-spacing:3px;margin:0 0 14px}
+#start h1{font-size:clamp(30px,8vw,48px);line-height:1.12;letter-spacing:-2px;background:linear-gradient(180deg,#fff 8%,#c9c4ff 55%,#8d8dfb);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 8px 35px #8a72ff45}
+#start h1:after{content:"ASTRAL OUTCAST";display:block;margin-top:10px;font:700 9px/1.4 system-ui;letter-spacing:6px;color:#8ce5ff; -webkit-text-fill-color:#8ce5ff;opacity:.85}
+#chips{gap:7px;flex-wrap:wrap;margin:20px 0 15px}
+#chips span{padding:7px 12px;border:1px solid #7476b84a;background:linear-gradient(145deg,#292e58,#171c3b);border-radius:999px;color:#dce1ff;font-size:12px;box-shadow:inset 0 1px #ffffff0b}
+#classes{gap:8px;margin:10px 0 4px}
+#classes button{flex:1 1 105px;min-width:0;padding:10px 9px;border-radius:13px;border:1px solid #5b6194;background:#1a2043;color:#cbd2ff;box-shadow:0 3px 0 #090d20;font-size:12px;transition:background .18s,border-color .18s,transform .18s}
+#classes button.sel{background:linear-gradient(135deg,#8274ed,#5144a9);border-color:#c3baff;color:white;box-shadow:0 0 22px #8977ff42,0 3px 0 #30286f}
+#clsInfo{min-height:34px;margin:7px auto 14px;max-width:440px;font-size:12px;color:#aab1da!important}
+#slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0 16px}
+#slots .slot{min-height:116px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;padding:12px 11px;text-align:left;border:1px solid #555d91;background:linear-gradient(150deg,#242a50,#141a36);border-radius:16px;box-shadow:0 5px 0 #090d20,inset 0 1px #ffffff0b;transition:border-color .2s,transform .2s,background .2s}
+#slots .slot:active{transform:translateY(2px);box-shadow:0 2px 0 #090d20}
+#slots .slot strong{font-size:13px;color:#f1efff;letter-spacing:.3px}
+#slots .slot span,#slots .slot small{font-size:10px;line-height:1.35;color:#a8b0d7;grid-column:auto}
+#slots .slot b{margin-top:auto;align-self:stretch;text-align:center;grid-column:auto;grid-row:auto;color:#9ce8ff;font-size:11px;padding-top:8px;border-top:1px solid #ffffff13}
+#start>.box>button{margin:4px 3px;padding:11px 15px;border-radius:13px;border:1px solid #626b9f;background:linear-gradient(145deg,#252c55,#171d3a);font-size:12px;box-shadow:0 3px 0 #080b19}
+#start #shopBtn{background:linear-gradient(135deg,#9b83ff,#6356ce);border-color:#c5b7ff;color:#fff;font-size:14px;padding:13px 22px;box-shadow:0 5px 0 #39317d,0 0 25px #8872ff30}
+#start #wardBtn{border-color:#a28bda;color:#e3d6ff}
+#start #netBtn{border-color:#5babc2;color:#a7efff}
+#branch{margin:8px auto 4px;padding:8px;border:1px solid #ffffff12;border-radius:14px;background:#ffffff05}
+#branch button{margin:3px;padding:8px 10px;border-radius:10px;font-size:11px}
+#start #dayBtn,#start #topBtn,#start #achBtn,#start #saveBtn{padding:9px 10px;font-size:11px;background:#111832;border-color:#343e68;color:#c7d2ff}
+#start details{margin:12px auto 0;border-top:1px solid #ffffff14;padding-top:4px}
+#start summary{font-size:11px;letter-spacing:.3px;color:#b9aaff}
+#relics{max-height:180px;overflow:auto;padding:5px;gap:6px}
+#start .box>p:last-child{font-size:10px!important;color:#7782ae;margin:12px 0 0}
+#profBtn{top:14px!important;right:14px!important;background:#22294d!important;border:1px solid #8c8be0!important;box-shadow:0 0 20px #8272ff30!important}
+@media(max-width:430px){#start{padding:10px 10px}#start>.box{padding:20px 13px;border-radius:22px}#slots{gap:6px}#slots .slot{padding:10px 8px;min-height:112px}#slots .slot strong{font-size:12px}#slots .slot span,#slots .slot small{font-size:9px}#start #dayBtn,#start #topBtn,#start #achBtn,#start #saveBtn{margin:3px 1px;padding:8px 7px;font-size:10px}}
+@media(min-width:700px){#start>.box{padding:30px 34px}#slots .slot{min-height:126px;padding:15px}}
+
+
+/* ASTRAL EXPANSION UI */
+.expansion-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px auto 0}.expansion-tools button{padding:9px 11px;font-size:11px;background:linear-gradient(145deg,#20284b,#111832);border-color:#515b89}.expansion-tools #modePick{border-color:#a28bda;color:#e5d8ff}.mode-desc{font-size:10px!important;margin:5px 0;color:#8792bd!important}#evoBadge{display:none;position:absolute;z-index:4;top:43px;left:50%;transform:translateX(-50%);padding:6px 12px;border:1px solid #c48bff88;border-radius:20px;background:#17132bdc;color:#e5d7ff;font-size:11px;font-weight:700;pointer-events:none;white-space:nowrap;text-shadow:0 1px 5px #000}
 </style>
 </head>
 <body>
@@ -54,6 +94,7 @@ summary{padding:12px;color:var(--vio);cursor:pointer}#relics{display:grid;grid-t
 <div id="chips"></div><div id="classes"></div><p id="clsInfo" style="font-size:12px"></p><div id="slots"></div>
 <button id="shopBtn">Прокачка</button> <button id="wardBtn">Гардероб</button> <button id="netBtn">С друзьями</button>
 <div id="branch"></div><button id="dayBtn">Забег дня</button> <button id="topBtn">Рекорды</button> <button id="achBtn">Достижения</button> <button id="saveBtn">Сохранение</button>
+<div class="expansion-tools"><button id="modePick">Режим: Обычный</button><button id="questBtn">Задания</button><button id="evoBtn">Эволюции</button><button id="codexBtn">Бестиарий</button><button id="statsBtn">Статистика</button></div><p id="modeDesc" class="mode-desc">Сбалансированное прохождение.</p>
 <details><summary id="artifactCount"></summary><div id="relics"></div></details>
 <p style="font-size:12px">Палец или WASD, бластер стреляет сам.</p>
 </div></div>
@@ -65,7 +106,7 @@ summary{padding:12px;color:var(--vio);cursor:pointer}#relics{display:grid;grid-t
 <p style="font-size:11px">Косметику можно купить за монеты или выбить с вождя.</p><button id="profClose">Назад</button></div></div>
 <div class="ov" id="net"><div class="box"><h1>С друзьями</h1><p>До 4 игроков. Волны и улучшения общие, карточки выбирает хост.</p><button id="hostBtn">Создать комнату</button><h1 id="code"></h1><p><input id="codeIn" maxlength="5" placeholder="Код друга" autocomplete="off"> <button id="joinBtn">Войти</button></p><p id="netStatus"></p><button id="netClose">Назад</button> <button id="netLeave">Выйти из комнаты</button></div></div>
 <div class="ov" id="ext" style="z-index:8"><div class="box"><h1 id="extTitle"></h1><div id="extBody"></div><button id="extClose">Назад</button></div></div>
-<div id="wait"></div>
+<div id="evoBadge"></div><div id="wait"></div>
 <div class="ov" id="lvl"><div class="box"><h1 id="lvlNum"></h1><p>Выбери одно улучшение</p><div id="cards"></div><button id="reroll">Заменить карточки (1 раз)</button></div></div>
 <div class="ov" id="end"><div class="box"><h1 id="et"></h1><p id="es"></p><div id="endButtons"><button id="again"></button><button id="revive" style="display:none"></button><button id="menuBtn">В главное меню</button></div></div></div>
 </div>
@@ -346,20 +387,45 @@ const TYPES={
 Чемпион,G,leech,190,1.8,24,f77f00,crown,1.6
 Астральный,t,tank,120,2.4,20,80ffdb,crown,1.35`.split('\n').forEach((row,i)=>{const[name,ai,k,hp,spd,dmg,c,acc,sz]=row.split(',');TYPES['n'+i]={name,ai,k,hp:+hp,spd:+spd,dmg:+dmg,c:'#'+c,acc,sz:+sz,xp:Math.max(1,Math.round(hp/18)),r:Math.min(.55,.33*sz),...(ai=='v'&&{coin:30})}});
 for(const k in TYPES)TYPES[k].ai??=k;
-function ease(){return Math.min(1,.6+(wave-1)*.06)}
+// Новая кривая сложности: растёт постепенно, но каждые 5 волн меняется состав угроз.
+function difficulty(w=wave){
+ const n=Math.max(0,w-1);
+ return {
+  count:Math.min(132,Math.round(15+n*2.65+Math.sqrt(n)*2.2)),
+  hp:1+n*.075+n*n*.00115,
+  damage:1+n*.024+n*n*.00022,
+  speed:1+Math.min(.32,n*.0032),
+  elite:Math.min(.16,.025+n*.00125),
+  spawnGap:Math.max(.24,.68-n*.0035)
+ };
+}
+function ease(){return Math.min(1,.72+(wave-1)*.025)}
 function newWave(){
- trader=null;wave++;for(const o of[P,...mates])if(o.hp<=0){o.hp=o.max/2;o.inv=2}queue=[];
- const n=Math.min(280,Math.round((18+wave*4.5)*ease()));
- // тип, с какой волны появляется, доля в волне, название
- const mix=[['v',2,.02,'ВОРЫ МОНЕТ'],['x',3,.08,'ПОДРЫВНИКИ'],['h',4,.08,'ЩИТОНОСЦЫ'],['d',5,.07,'ДВОЙНИКИ'],['s',6,.05,'ШАМАНЫ'],['b',7,.06,'БЕРСЕРКИ'],['t',8,.05,'ПРЫГУНЫ'],['r',9,.05,'ТРОЛЛИ'],['u',10,.03,'БАРАБАНЩИКИ'],['G',4,.15],['j',2,.25]];
- for(let i=0;i<n;i++){const r=R();let t='g',a=0;for(const[k,w,p]of mix)if(wave>=w){a+=p;if(r<a){t=k;break}}queue.push(t)}
- for(const[k,w,,name]of mix)if(name&&wave==w){queue[2]=k;say(name+'!',P.x,P.y-3,TYPES[k].c,3)}
- if(wave%5==0)queue.push('Ж');
- if(wave%10==0)say('СЛОЖНОСТЬ ПОВЫШЕНА!',P.x,P.y-4,'#ff4f7b',3);
- const open=Math.min(30,wave-1);
- for(let i=0;i<queue.length;i++)if(open>0&&queue[i]!='Ж'&&R()<.35)queue[i]='n'+(R()*open|0);
- if(wave>1&&wave<32){const k='n'+(wave-2);queue.splice(1,0,k,k);say('НОВЫЙ: '+TYPES[k].name,P.x,P.y-4,TYPES[k].c,3)}
- spawnT=0;say(wave%5?'ВОЛНА '+wave:'ВОЖДЬ ГОБЛИНОВ!',P.x,P.y-2,'#ffc857',2);
+ trader=null;wave++;
+ for(const o of[P,...mates])if(o.hp<=0){o.hp=o.max*.55;o.inv=2}
+ queue=[];
+ const D=difficulty(wave), n=D.count;
+ // В начале волны состав простой; новые архетипы вводятся постепенно.
+ const mix=[
+  ['v',2,.025,'ВОРОВСТВО МОНЕТ'],['x',3,.055,'ПОДРЫВНИКИ'],['h',4,.06,'ЩИТОНОСЦЫ'],
+  ['d',5,.055,'ДВОЙНИКИ'],['s',6,.045,'ШАМАНЫ'],['b',7,.05,'БЕРСЕРКИ'],
+  ['t',8,.045,'ПРЫГУНЫ'],['r',9,.045,'ТРОЛЛИ'],['u',10,.035,'БАРАБАНЩИКИ'],
+  ['G',4,.10],['j',2,.22]
+ ];
+ for(let i=0;i<n;i++){
+  const r=R();let total=0,chosen='g';
+  for(const[k,unlock,weight]of mix){if(wave>=unlock){total+=weight;if(r<total){chosen=k;break}}}
+  if(wave>=3&&R()<.28){const unlocked=Math.min(30,wave-1);chosen='n'+(R()*unlocked|0)}
+  queue.push(chosen);
+ }
+ // Каждые 5 волн — проверка билда. Каждые 10 волн босс получает усиленный вариант.
+ if(wave%5===0){queue.push('Ж');say(wave%10===0?'ПРИБЛИЖАЕТСЯ АСТРАЛЬНЫЙ БОСС':'ЭЛИТНЫЙ ВОЖДЬ',P.x,P.y-4,'#ff6685',3)}
+ const unlock=Math.min(30,wave-1);
+ if(wave>1&&wave<32){const k='n'+Math.max(0,wave-2);if(TYPES[k])say('НОВАЯ УГРОЗА: '+TYPES[k].name,P.x,P.y-3,TYPES[k].c,2.5)}
+ // Небольшие передышки после опасных волн, но не полный сброс темпа.
+ rest=wave%10===0?3.5:wave%5===0?3:2.4;
+ spawnT=0;
+ say(wave%10===0?'БОСС · ВОЛНА '+wave:wave%5===0?'ИСПЫТАНИЕ · ВОЛНА '+wave:'ВОЛНА '+wave,P.x,P.y-2,'#ffc857',2);
 }
 function spawn(t){
  let a,b,k=0;
@@ -371,17 +437,22 @@ function spawn(t){
  burst(a+.5,b+.5,'#b98cff',8);
 }
 function addFoe(t,X,Y){
- const T=TYPES[t],w=wave-1,tier=Math.floor((wave-1)/8);
- // Сложность растёт постоянно: здоровье, урон и скорость усиливаются разными темпами.
- // Кооператив учитывается отдельно, чтобы группа не получала слишком лёгкие волны.
- const healthScale=(1+w*.24+w*w*.006)*(1+tier*.15)*(1+mates.length*.38);
- const damageScale=(1+w*.035)*(1+tier*.08)*(1+mates.length*.12);
- const speedScale=1+Math.min(wave,30)*.01;
- const late=Math.max(0,wave-8);
- const dps=P.dmg*Math.min(P.rate,10)*P.multi*(1+Math.min(P.crit,1)*(P.critMul-1));
- const floor=late?Math.max(P.dmg*Math.min(4,1+late/16),dps*Math.min(.35,late*.007))*(t=='Ж'?T.hp/34*2:(T.hp/34)**.7)*(1+mates.length*.38):0;
- const hp=Math.max(T.hp*healthScale,floor),hit=Math.max(T.dmg*damageScale,P.max*Math.min(.09,late*.002)*Math.min(2,T.dmg/11));
- foes.push({...T,t,x:X,y:Y,hp,mh:hp,dmg:hit,spd:T.spd*speedScale,hit:0,ob:0,mx:0,my:0,home:0,wind:0,dash:0,cool:1+R()*2,side:R()<.25?0:R()<.5?-1:1,lead:R()});
+ const T=TYPES[t],D=difficulty(wave),party=mates.length;
+ // Масштабирование по волнам и кооперативу без прежнего резкого квадратичного разгона.
+ const partyHp=1+party*.24, partyDamage=1+party*.10;
+ const boss=t==='Ж';
+ const bossScale=boss?(wave%10===0?1.55:1):1;
+ let hp=T.hp*D.hp*partyHp*bossScale;
+ let dmg=T.dmg*D.damage*partyDamage*(boss?1.08:1);
+ // На поздних этапах здоровье не превращается в бесконечную губку:
+ // вместо этого враги получают умеренную прибавку к урону и плотности.
+ if(!boss&&wave>18){const pressure=Math.min(.35,(wave-18)*.004);hp*=1+pressure;dmg*=1+pressure*.45}
+ const elite=!boss&&t!=='v'&&wave>=3&&R()<D.elite;
+ const eliteKind=elite?(R()<.34?'swift':R()<.5?'brute':'ward'):'';
+ if(elite){hp*=eliteKind==='brute'?2.15:1.75;dmg*=eliteKind==='brute'?1.25:1.12}
+ const f={...T,t,x:X,y:Y,hp,mh:hp,dmg,spd:T.spd*D.speed*(elite&&eliteKind==='swift'?1.28:1),hit:0,ob:0,mx:0,my:0,home:0,wind:0,dash:0,cool:1+R()*2,side:R()<.25?0:R()<.5?-1:1,lead:R(),el:elite?1:0,eliteKind};
+ if(elite){f.r*=1.12;say(eliteKind==='swift'?'ЭЛИТА · БЫСТРЫЙ':eliteKind==='brute'?'ЭЛИТА · БРУТАЛЬНЫЙ':'ЭЛИТА · ЗАКАЛЁННЫЙ',X,Y-1,'#ffd23f',1.8)}
+ foes.push(f);
 }
 function explode(f){
  f.dead=1;shake=.4;beep(80,.4,.12,'sawtooth');burst(f.x,f.y,f.c,26);fx.push({t:'',ring:1,x:f.x,y:f.y,vx:0,vy:0,l:.4,c:f.c});
@@ -495,8 +566,8 @@ function update(dt){
  P.inv-=dt;P.cd-=dt;if(P.hp>0)P.hp=Math.min(P.max,P.hp+P.regen*dt);
  updateMates(dt);turretStep(dt);
  if((flowT-=dt)<0){flow=bfs(P.x|0,P.y|0);flowT=.2}
- if(queue.length){if((spawnT-=dt)<0&&foes.length<80){for(let i=Math.min(5,1+(wave/12|0));i--&&queue.length;)spawn(queue.shift());spawnT=Math.max(.35,.6-wave*.005)}}
- else if(!foes.length){if(rest<=0){rest=2.5;if(wave)P.hp=Math.min(P.max,P.hp+P.max*.15);if(wave&&wave%3==0)callTrader()}if((rest-=dt)<=0)newWave()}
+ if(queue.length){const D=difficulty(wave),cap=Math.min(64,24+Math.floor(wave*.8));if((spawnT-=dt)<0&&foes.length<cap){const pack=Math.min(4,1+Math.floor(wave/18));for(let i=pack;i--&&queue.length&&foes.length<cap;)spawn(queue.shift());spawnT=D.spawnGap}}
+ else if(!foes.length){if(rest<=0){rest=wave&&wave%3===0?3.2:2.4;if(wave)P.hp=Math.min(P.max,P.hp+P.max*.12);if(wave&&wave%3===0)callTrader()}if((rest-=dt)<=0)newWave()}
  {
   // цель держится, пока другой враг не окажется заметно ближе
   let best,bd=12;const dist=f=>Math.hypot(f.x-P.x,f.y-P.y);
@@ -528,7 +599,7 @@ function update(dt){
  for(const g of gems){
   const T=nearest(g),d=Math.hypot(T.x-g.x,T.y-g.y);
   if(d<P.mag||(!foes.length&&!queue.length)){g.x+=(T.x-g.x)/(d||1)*14*dt;g.y+=(T.y-g.y)/(d||1)*14*dt}
-  if(d<.5){g.dead=1;if(g.artifact){grantArtifact(g.artifact);continue}if(g.chest){P.xp+=Math.max(1,Math.round(P.need*Math.max(.12,.45-wave*.013)));say('СУНДУК!',T.x,T.y-1,'#ffd23f',1);continue}if(g.coin){meta.coins+=g.coin;saveMeta();beep(1300,.05,.02);continue}if(g.heal){T.hp=Math.min(T.max,T.hp+25);say('+25',T.x,T.y-1,'#ff4f7b')}else P.xp+=g.v*Math.max(.4,.98-wave*.02)/((1+mates.length*1.5)*(1+Math.min(wave,30)*.05))}
+  if(d<.5){g.dead=1;if(g.artifact){grantArtifact(g.artifact);continue}if(g.chest){P.xp+=Math.max(1,Math.round(P.need*(wave<10?.42:wave<30?.36:.32)));say('СУНДУК!',T.x,T.y-1,'#ffd23f',1);continue}if(g.coin){meta.coins+=g.coin;saveMeta();beep(1300,.05,.02);continue}if(g.heal){T.hp=Math.min(T.max,T.hp+25);say('+25',T.x,T.y-1,'#ff4f7b')}else P.xp+=g.v*(1+Math.min(wave,100)*.012)/(1+mates.length*.25)}
  }
  gems=gems.filter(g=>!g.dead);
  if(trader){const near=Math.hypot(P.x-trader.x,P.y-trader.y)<1.2;if(near&&!trader.near)openShop('play');trader.near=near}
@@ -591,7 +662,9 @@ function deal(rerolled){
  // сначала те, что не выпадали в прошлой раздаче
  let pool=[...UP];
  if(!pool.length)pool=[['✦','Астральный импульс','Макс. HP +12 и восстановление 12 HP','#b98cff',()=>{P.max+=12;P.hp=Math.min(P.max,P.hp+12)}]];
- const open=pool.map(u=>[u,R()+(rerolled&&shown.includes(u[1])?1:0)]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(v=>v[0]);
+ // Три разные карточки; повтор названия в одном выборе невозможен.
+ const unique=[...new Map(pool.map(u=>[u[1],u])).values()];
+ const open=unique.map(u=>[u,R()+(rerolled&&shown.includes(u[1])?1:0)]).sort((a,b)=>a[1]-b[1]).slice(0,Math.min(3,unique.length)).map(v=>v[0]);
  shown=open.map(u=>u[1]);
  const box=$('cards'),at=performance.now();box.innerHTML='';box.classList.add('wait');
  setTimeout(()=>box.classList.remove('wait'),400);
@@ -605,7 +678,8 @@ function deal(rerolled){
  });
  $('reroll').style.display=rerolled?'none':'';
 }
-function needFor(lv){const n=lv-1;return Math.round(22+n*18+Math.min(n,25)**2*2.4+Math.max(0,n-25)**2*1.5)}
+// Плавная кривая опыта: быстрый старт, ровная середина и контролируемый рост на сотнях уровней.
+function needFor(lv){const n=Math.max(0,(Number(lv)||1)-1);return Math.max(16,Math.round(16+7*n+.18*Math.pow(n,1.55)))}
 function levelUp(){
  state='lvl';beep(1400,.3,.05,'triangle');joy=stick=null;P.xp-=P.need;P.lv++;P.need=needFor(P.lv);
  for(const k in keys)keys[k]=0;
@@ -727,7 +801,7 @@ function renderMenu(){
  $('clsInfo').textContent=cls(meta.cls).desc+'. Класс выбирается для нового забега.';
  $('chips').innerHTML=`<span>Ранг ${rank()}</span><span style="color:var(--amber)">${meta.coins} ¤</span><span>Рекорд: ${best()}</span>`;const root=$('slots');root.innerHTML='';for(let i=0;i<3;i++){const d=readSlot(i),b=document.createElement('button');b.className='slot';b.innerHTML=d?.stats?.hp>0?`<strong>Слот ${i+1}</strong><span>Волна ${(d.wave||0)+1} · Ур. ${d.stats?.lv||1} · ${cls(d.stats?.cls||meta.cls).name}</span><small>${fmtTime(d.played||0)}<br>Убито: ${d.kills||0}</small><b>Продолжить</b>`:`<strong>Слот ${i+1}</strong><span>Пустое сохранение</span><small>Новое прохождение</small><b>Начать</b>`;b.onclick=()=>loadSlot(i);root.append(b)}
  const relics=$('relics');relics.innerHTML='';const allFound=[...new Set([...artifacts,...Array.from({length:3},(_,i)=>readSlot(i)?.artifacts||[]).flat()])];$('artifactCount').textContent=`Найдено во всех сохранениях: ${allFound.length} / ${RELICS.length}`;for(const r of RELICS){const got=allFound.includes(r.id),e=document.createElement('div');e.className='relic';e.style.borderColor=got?r.color:'#38416d';e.innerHTML=`<b style="color:${got?r.color:'#6470a8'}">${got?'◆':'?'} ${got?r.name:'Неизвестный артефакт'}</b>${got?r.desc:r.rarity+' · ещё не найден'}`;relics.append(e)}}
-function loadSlot(i){slotIndex=i;let d=readSlot(i);if(d&&!(d.stats?.hp>0))d={artifacts:d.artifacts};reset();artifacts=[];played=0;took={};if(d){Object.assign(P,d.stats||{});P.need=needFor(P.lv);P.xp=Math.min(Math.max(0,P.xp||0),Math.round(P.need*.2));wave=d.wave||0;kills=d.kills||0;time=d.time||0;played=Math.max(0,d.played||0);time=0;artifacts=Array.isArray(d.artifacts)?d.artifacts.filter(id=>RELICS.some(r=>r.id===id)):[];took=d.took||{};if(!d.stats)for(const id of artifacts)RELICS.find(v=>v.id===id).apply();queue=[];foes=[];shots=[];gems=[];rest=2;flow=bfs(P.x|0,P.y|0)}else{wave=0;kills=0;time=0;played=0;artifacts=[];took={}};P.shop={...P.shop};abCd=0;turrets=[];if(!P.cls){P.cls=cls(meta.cls)===CLASSES[meta.cls]?meta.cls:'assault';CLASSES[P.cls].passive()}applyShop();joy=null;stick=null;for(const m of mates)Object.assign(m,newMate(m.conn));state='play';$('start').classList.remove('on');$('end').classList.remove('on');$('pauseBtn').style.display='block';tg?.BackButton?.show();saveGame()}
+function loadSlot(i){slotIndex=i;let d=readSlot(i);if(d&&!(d.stats?.hp>0))d={artifacts:d.artifacts};reset();artifacts=[];played=0;took={};if(d){Object.assign(P,d.stats||{});P.need=needFor(P.lv);P.xp=Math.max(0,Number(P.xp)||0);wave=d.wave||0;kills=d.kills||0;time=d.time||0;played=Math.max(0,d.played||0);time=0;artifacts=Array.isArray(d.artifacts)?d.artifacts.filter(id=>RELICS.some(r=>r.id===id)):[];took=d.took||{};if(!d.stats)for(const id of artifacts)RELICS.find(v=>v.id===id).apply();queue=[];foes=[];shots=[];gems=[];rest=2;flow=bfs(P.x|0,P.y|0)}else{wave=0;kills=0;time=0;played=0;artifacts=[];took={}};P.shop={...P.shop};abCd=0;turrets=[];if(!P.cls){P.cls=cls(meta.cls)===CLASSES[meta.cls]?meta.cls:'assault';CLASSES[P.cls].passive()}applyShop();joy=null;stick=null;for(const m of mates)Object.assign(m,newMate(m.conn));state='play';$('start').classList.remove('on');$('end').classList.remove('on');$('pauseBtn').style.display='block';tg?.BackButton?.show();saveGame()}
 function goMenu(){if(net.host)for(const c of net.conns)if(c.open)c.send({k:'menu'});if(net.guest)leaveNet();$('wait').textContent='';saveGame();state='menu';joy=null;stick=null;$('pauseBtn').style.display='none';$('end').classList.remove('on');$('start').classList.add('on');tg?.BackButton?.hide();renderMenu()}
 
 function best(){try{return+localStorage.getItem('ab')||0}catch{return 0}}
@@ -1063,7 +1137,7 @@ function loop(t){
  $('skipBtn').style.display=state=='play'&&trader&&!net.guest?'block':'none';
  $('pauseBtn').textContent=net.guest?'Выйти':'Ⅱ Пауза';
  const line=(v,m,c,t)=>`<div class="row"><div class="track"><i style="width:${Math.max(0,Math.min(100,v/m*100))}%;background:var(${c})"></i></div>${t}</div>`;
- $('hud').innerHTML=line(P.hp,P.max,'--red',`${Math.max(0,Math.ceil(P.hp))} / ${P.max}`)+line(P.xp,P.need,'--cyan',`ур. ${P.lv}`)+`<div class="info">Волна ${wave} · Враги ${foes.length+queue.length} · Убито ${kills}${net.guest?` · пинг ${net.rtt??'…'} мс, ${live_(net.dc)?'напрямую':'через сервер'}`:''}</div><div class="info" style="color:var(--amber)">¤ ${meta.coins} &nbsp;◆ ${artifacts.length}/${RELICS.length} &nbsp;${fmtTime(played)}</div>`;
+ $('hud').innerHTML=line(P.hp,P.max,'--red',`${Math.max(0,Math.ceil(P.hp))} / ${P.max}`)+line(P.xp,P.need,'--cyan',`ур. ${P.lv}`)+`<div class="info">Волна ${wave} · Угроза ${wave%10===0?'БОСС':wave%5===0?'ЭЛИТА':'растёт'} · Враги ${foes.length+queue.length} · Убито ${kills}${net.guest?` · пинг ${net.rtt??'…'} мс, ${live_(net.dc)?'напрямую':'через сервер'}`:''}</div><div class="info" style="color:var(--amber)">¤ ${meta.coins} &nbsp;◆ ${artifacts.length}/${RELICS.length} &nbsp;${fmtTime(played)}</div>`;
  requestAnimationFrame(loop);
 }
 tg?.BackButton?.onClick(()=>{if(state==='play'||state==='pause')pause();else tg.BackButton.hide();});
@@ -1170,12 +1244,33 @@ function hazards(dt){
 }
 const BOSS=['Призыватель','Крушитель','Прыгун'];
 function bosses(dt){
- for(const f of foes){if(f.t!='Ж'||f.dead)continue;
-  if(f.mode==null){f.mode=wave%10?-1:(wave/10-1)%3;if(f.mode>=0){f.bt=3;say(BOSS[f.mode].toUpperCase()+'!',P.x,P.y-4,'#ff4f7b',3)}}
-  if(f.mode<0||(f.bt-=dt)>0)continue;f.bt=4.5;const T=nearest(f);
-  if(f.mode==0)for(let i=0;i<8;i++){const X=f.x+Math.cos(i*.785)*1.5,Y=f.y+Math.sin(i*.785)*1.5;if(!wall(X,Y))addFoe('j',X,Y)}
-  if(f.mode==1){strike(T.x,T.y,2.4,.25,'#ff4f7b');for(let i=0;i<4;i++)strike(T.x+(R()-.5)*9,T.y+(R()-.5)*9,1.6,.18,'#ff9d4f')}
-  if(f.mode==2){const X=T.x,Y=T.y;strike(X,Y,3,.3,'#c48bff',()=>{if(!f.dead&&!wall(X,Y)){f.x=X;f.y=Y}})}
+ for(const f of foes){
+  if(f.t!=='Ж'||f.dead)continue;
+  if(f.mode==null){
+   f.mode=wave%10===0?((wave/10-1)%3):-1;
+   f.phase=1;f.bt=2.5;
+   if(f.mode>=0)say(BOSS[f.mode].toUpperCase()+' · ФАЗА 1',P.x,P.y-4,'#ff4f7b',3);
+  }
+  if(f.mode<0)continue;
+  const phase=f.hp<=f.mh*.5?2:1;
+  if(phase!==f.phase){f.phase=phase;f.bt=1.2;f.spd*=1.18;f.dmg*=1.12;burst(f.x,f.y,'#ff4f7b',34);say('БОСС: ФАЗА 2',f.x,f.y-2,'#ff6685',3)}
+  if((f.bt-=dt)>0)continue;
+  f.bt=phase===2?3.2:4.6;
+  const T=nearest(f);
+  if(f.mode===0){
+   const count=phase===2?12:7;
+   for(let i=0;i<count;i++){const a=i*Math.PI*2/count;const X=f.x+Math.cos(a)*(phase===2?2.2:1.6),Y=f.y+Math.sin(a)*(phase===2?2.2:1.6);if(!wall(X,Y))addFoe('j',X,Y)}
+   if(phase===2)strike(T.x,T.y,2.4,.16,'#c48bff');
+  }
+  if(f.mode===1){
+   strike(T.x,T.y,phase===2?3.1:2.4,.25,'#ff4f7b');
+   const count=phase===2?7:4;
+   for(let i=0;i<count;i++){const a=i*Math.PI*2/count+time;strike(T.x+Math.cos(a)*(phase===2?4:3),T.y+Math.sin(a)*(phase===2?4:3),1.35,.15,'#ff9d4f')}
+  }
+  if(f.mode===2){
+   const count=phase===2?3:1;
+   for(let i=0;i<count;i++){const X=T.x+(R()-.5)*(phase===2?5:0),Y=T.y+(R()-.5)*(phase===2?5:0);strike(X,Y,phase===2?2.1:3,.3,'#c48bff',()=>{if(!f.dead&&!wall(X,Y)){f.x=X;f.y=Y}})}
+  }
  }
 }
 // биомы меняются каждые 10 волн
@@ -1328,6 +1423,95 @@ Storage.prototype.setItem = function(key, value) {
     scheduleCloudSave();
   }
 };
+
+/* ===== ASTRAL EXPANSION: evolutions, elemental builds, events, trials, codex ===== */
+try{const savedExpansion=JSON.parse(localStorage.getItem('astral_outcast_meta')||'null');if(savedExpansion){meta.st=savedExpansion.st||meta.st;meta.quests=savedExpansion.quests||meta.quests;meta.mode=savedExpansion.mode||meta.mode;meta.runCoins=savedExpansion.runCoins||0}}catch{}
+meta.mode = meta.mode || 'normal';
+meta.st = meta.st || {};
+meta.quests = meta.quests || {day:'',done:[],progress:{}};
+const MODE_INFO={normal:{name:'Обычный',desc:'Сбалансированное прохождение.'},trial:{name:'Астральный вызов',desc:'Враги крепче и опаснее, награды за убийства выше.'},cursed:{name:'Проклятый забег',desc:'Враги намного опаснее, но за убийства чаще выпадают монеты.'}};
+function currentMode(){return MODE_INFO[meta.mode]?meta.mode:'normal'}
+const difficultyBase=difficulty;
+difficulty=function(w=wave){const d=difficultyBase(w);if(currentMode()==='trial'){d.count=Math.min(145,Math.round(d.count*1.12));d.hp*=1.24;d.damage*=1.12;d.elite=Math.min(.22,d.elite+.035);d.spawnGap=Math.max(.22,d.spawnGap*.92)}else if(currentMode()==='cursed'){d.count=Math.min(150,Math.round(d.count*1.1));d.hp*=1.38;d.damage*=1.24;d.speed*=1.08;d.elite=Math.min(.25,d.elite+.055);d.spawnGap=Math.max(.2,d.spawnGap*.9)}return d};
+Object.assign(SHOW,{'🔥':['Сила горения',p=>Math.round((p.burn||0)*100)+'%'],'⚡':['Сила разряда',p=>Math.round((p.arc||0)*100)+'%'],'☄':['Урон аномалии',p=>Math.round((p.void||0)*100)+'%']});
+UP.push(
+ ['🔥','Плазменное клеймо','Шанс поджечь врага при попадании +12%','#ff8b57',()=>P.burn=(P.burn||0)+.12,5],
+ ['⚡','Дуговой резонатор','Шанс цепного разряда +10%','#65f4dc',()=>P.arc=(P.arc||0)+.10,5],
+ ['☄','Осколок пустоты','Урон астральных взрывов +20%','#c48bff',()=>P.void=(P.void||0)+.20,5],
+ ['🛡','Фазовый экран','Броня +5%, максимум HP +8','#9fd8ff',()=>{P.armor=Math.min(.75,P.armor+.05);P.max+=8;P.hp+=8},5]
+);
+CAP.burn=1;CAP.arc=.8;CAP.void=2.5;SHOW['🛡']=['Защита',p=>Math.round(p.armor*100)+'%'];
+const onHitElement0=onHit;
+onHit=function(f,s){onHitElement0(f,s);if(f.dead)return;if((P.burn||0)>0&&R()<P.burn){f.burnT=Math.max(f.burnT||0,2.4);f.burnD=Math.max(f.burnD||0,P.dmg*(.12+(P.void||0)*.04))}if((P.arc||0)>0&&R()<P.arc){const target=foes.find(o=>o!==f&&!o.dead&&Math.hypot(o.x-f.x,o.y-f.y)<3.8);if(target){burst(target.x,target.y,'#65f4dc',7);hurt(target,P.dmg*(.35+(P.void||0)*.08))}}};
+const updateElement0=update;
+update=function(dt){updateElement0(dt);if(state!=='play')return;for(const f of foes){if(f.dead||!(f.burnT>0))continue;f.burnT-=dt;f.burnTick=(f.burnTick||0)-dt;if(f.burnTick<=0){f.burnTick=.55;hurt(f,f.burnD||1)}}};
+const EVOLUTIONS={
+ scatter:{name:'Адский гром',need:'Мастерство 3 + взрывной заряд',ok:()=>weaponMastery('scatter')>=3&&P.boom>=.5,color:'#ff8b57',desc:'Каждый третий залп создаёт огненный взрыв.'},
+ storm:{name:'Грозовое сердце',need:'Мастерство 3 + цепная молния',ok:()=>weaponMastery('storm')>=3&&P.zap>=.25,color:'#65f4dc',desc:'Периодически выпускает дополнительную цепь молний.'},
+ rail:{name:'Разломщик миров',need:'Мастерство 3 + пробитие 2',ok:()=>weaponMastery('rail')>=3&&P.pierce>=2,color:'#c48bff',desc:'Пробивающий выстрел оставляет энергетический разлом.'},
+ nova:{name:'Сверхновая',need:'Мастерство 3 + два дрона',ok:()=>weaponMastery('nova')>=3&&P.orb>=2,color:'#ffd36a',desc:'Периодический круговой импульс вокруг героя.'},
+ repeater:{name:'Гиперкатушка',need:'Мастерство 3 + скорострельность 4',ok:()=>weaponMastery('repeater')>=3&&P.rate>=4,color:'#9be7a5',desc:'Каждый четвёртый залп выпускает усиленную очередь.'},
+ lance:{name:'Копьё сингулярности',need:'Мастерство 3 + критический шанс 25%',ok:()=>weaponMastery('lance')>=3&&P.crit>=.25,color:'#ff7b9d',desc:'Периодически создаёт дополнительный импульс.'},
+ blaster:{name:'Звёздный бластер',need:'Мастерство 5 + критический шанс 20%',ok:()=>weaponMastery('blaster')>=5&&P.crit>=.2,color:'#8fd3ff',desc:'Каждый пятый выстрел выпускает заряженный снаряд.'}
+};
+let evoShots=0;
+function activeEvolution(){const id=WEAPON_SAFE(meta.activeWeapon),e=EVOLUTIONS[id];return e&&e.ok()?{id,...e}:null}
+const fireEvo0=fire;
+fire=function(o,a){fireEvo0(o,a);if(o!==P||state!=='play')return;const e=activeEvolution();if(!e)return;evoShots++;if(!P.evolutionSeen)P.evolutionSeen={};if(!P.evolutionSeen[e.id]){P.evolutionSeen[e.id]=1;say('ЭВОЛЮЦИЯ: '+e.name,P.x,P.y-3,e.color,3);beep(980,.25,.06,'triangle')}const every={scatter:3,storm:2,rail:3,nova:2,repeater:4,lance:3,blaster:5}[e.id]||3;if(evoShots%every)return;if(e.id==='scatter'||e.id==='nova'){const radius=e.id==='scatter'?2.8:3.8;fx.push({t:'',ring:1,x:P.x,y:P.y,vx:0,vy:0,l:.55,c:e.color});for(const f of foes)if(!f.dead&&Math.hypot(f.x-P.x,f.y-P.y)<radius)hurt(f,P.dmg*(e.id==='scatter'?.85:.55))}else if(e.id==='storm'){const targets=foes.filter(f=>!f.dead).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,4);targets.forEach(f=>{burst(f.x,f.y,e.color,7);hurt(f,P.dmg*.55)})}else{const target=foes.filter(f=>!f.dead).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];if(target){burst(target.x,target.y,e.color,10);hurt(target,P.dmg*(e.id==='rail'?1.5:1.1))}}};
+RELICS.push(
+ {id:'ember',name:'Сердце феникса',rarity:'Эпический',desc:'Горение +20% и регенерация +0.5',color:'#ff8b57',apply:()=>{P.burn=(P.burn||0)+.2;P.regen+=.5}},
+ {id:'stormcore',name:'Грозовое ядро',rarity:'Легендарный',desc:'Цепная молния +20% и урон +8%',color:'#65f4dc',apply:()=>{P.arc=(P.arc||0)+.2;P.dmg*=1.08}},
+ {id:'voidheart',name:'Сердце пустоты',rarity:'Легендарный',desc:'Урон +12%, радиус сбора +25%',color:'#c48bff',apply:()=>{P.dmg*=1.12;P.mag*=1.25}},
+ {id:'aegis',name:'Эгида хранителя',rarity:'Эпический',desc:'Максимум HP +45 и броня +5%',color:'#9fd8ff',apply:()=>{P.max+=45;P.hp=Math.min(P.max,P.hp+45);P.armor=Math.min(.75,P.armor+.05)}}
+);
+function ensureDailyQuest(){const day=today();if(meta.quests.day!==day){meta.quests={day,done:[],progress:{}};saveMeta()}}
+function questData(){ensureDailyQuest();return[
+ {id:'kills',name:'Охота на астральных тварей',desc:'Уничтожить 80 врагов',goal:80,reward:120,progress:meta.quests.progress.kills||0},
+ {id:'waves',name:'Продержаться',desc:'Дойти до 8-й волны',goal:8,reward:150,progress:meta.quests.progress.waves||0},
+ {id:'coins',name:'Сборщик реликвий',desc:'Собрать 100 монет за забег',goal:100,reward:100,progress:meta.quests.progress.coins||0}
+]}
+function renderQuests(){const b=sheet('Ежедневные задания');questData().forEach(q=>{const done=meta.quests.done.includes(q.id),row=document.createElement('div');row.style.cssText='padding:12px;margin:8px 0;border:1px solid #48517d;border-radius:12px;text-align:left;background:#171d3a';row.innerHTML=`<b>${q.name}</b><p style="margin:5px 0">${q.desc}</p><small>${Math.min(q.goal,q.progress)} / ${q.goal} · награда ${q.reward} ¤</small>`;const btn=document.createElement('button');btn.textContent=done?'Получено':q.progress>=q.goal?'Забрать награду':'Выполняется';btn.disabled=done||q.progress<q.goal;btn.onclick=()=>{if(done||q.progress<q.goal)return;meta.quests.done.push(q.id);meta.coins+=q.reward;saveMeta();renderQuests()};row.append(btn);b.append(row)})}
+function renderEvolutionBook(){const b=sheet('Эволюции оружия');Object.entries(EVOLUTIONS).forEach(([id,e])=>{const ok=e.ok(),row=document.createElement('div');row.style.cssText='padding:10px;margin:7px 0;text-align:left;border:1px solid '+(ok?e.color:'#343b6e')+';border-radius:12px;background:#171d3a';row.innerHTML=`<b style="color:${ok?e.color:'#8790b9'}">${ok?'✦ ':'◇ '}${e.name}</b><p>${e.desc}</p><small>${e.need} · ${ok?'ОТКРЫТО':'Ещё не открыто'}</small>`;b.append(row)})}
+function renderCodex(){const b=sheet('Бестиарий');Object.entries(TYPES).filter(([id,t])=>t.name).forEach(([id,t])=>{const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid #ffffff12;text-align:left';row.innerHTML=`<span>${(meta.st['foe_'+id]||0)?'◆':'◇'} ${t.name}</span><small style="color:var(--dim)">Побед: ${meta.st['foe_'+id]||0}</small>`;b.append(row)})}
+function renderStatistics(){const s=meta.st||{},b=sheet('Статистика аккаунта');[['Всего убийств',s.kills||0],['Пройдено волн',s.waves||0],['Забегов начато',s.runs||0],['Монет собрано',s.coins||0],['Время в игре',fmtTime(s.seconds||0)],['Лучший уровень',s.level||1]].forEach(([n,v])=>add(b,'p',n+': '+v))}
+const hurtStats0=hurt;
+hurt=function(f,d,s){if(f.hp<=d&&currentMode()==='trial')f.coin=Math.ceil((f.coin||f.xp||1)*1.25);if(f.hp<=d&&currentMode()==='cursed')f.coin=Math.ceil((f.coin||f.xp||1)*1.6);hurtStats0(f,d,s);if(f.dead&&!f.statCounted){f.statCounted=1;meta.st.kills=(meta.st.kills||0)+1;meta.st['foe_'+(f.t||'g')]=(meta.st['foe_'+(f.t||'g')]||0)+1}};
+function openAstralEvent(){if(state!=='play')return;state='event';joy=stick=null;$('extClose').style.display='none';const b=sheet('Астральное событие');add(b,'p','Перед тобой нестабильный источник энергии. Выбери один дар.');const choices=[
+ {n:'Сердце титана',d:'+35 к максимуму здоровья и лечение',c:'#ff6685',f:()=>{P.max+=35;P.hp=Math.min(P.max,P.hp+35)}},
+ {n:'Перегрузка оружия',d:'+18% урона, но −5% скорости',c:'#ffc27a',f:()=>{P.dmg*=1.18;P.spd*=.95}},
+ {n:'Гравитационный магнит',d:'+50% радиуса сбора и +15% скорости',c:'#7fe3ff',f:()=>{P.mag*=1.5;P.spd*=1.15}},
+ {n:'Кристалл опыта',d:'+35% текущего опыта уровня',c:'#b7a2ff',f:()=>{P.xp+=Math.round(P.need*.35)}},
+ {n:'Звёздная монета',d:'+90 монет',c:'#ffd23f',f:()=>{meta.coins+=90;saveMeta()}}
+ ];choices.sort(()=>R()-.5).slice(0,3).forEach(o=>{const btn=add(b,'button',o.n+' — '+o.d,()=>{o.f();$('ext').classList.remove('on');$('extClose').style.display='';state='play';P.inv=1.2;saveGame();saveMeta();say('ДАР ПРИНЯТ',P.x,P.y-2,o.c,2)});btn.style.cssText='display:block;width:100%;margin:7px 0;border-color:'+o.c+';text-align:left'})}
+const newWaveExpansion0=newWave;
+newWave=function(){newWaveExpansion0();meta.st.waves=Math.max(meta.st.waves||0,wave);if(wave===1)meta.st.runs=(meta.st.runs||0)+1;if(wave%4===0&&!net.host&&!net.guest&&state==='play')openAstralEvent();saveMeta()};
+const updateExpansion0=update;
+update=function(dt){const oldCoins=meta.coins,oldKills=kills;updateExpansion0(dt);if(state==='play'){const gained=Math.max(0,kills-oldKills);ensureDailyQuest();if(gained)meta.quests.progress.kills=(meta.quests.progress.kills||0)+gained;meta.quests.progress.waves=Math.max(meta.quests.progress.waves||0,wave);meta.st.seconds=(meta.st.seconds||0)+dt;meta.st.level=Math.max(meta.st.level||1,P.lv||1);if(meta.coins>oldCoins){const delta=meta.coins-oldCoins;meta.runCoins=(meta.runCoins||0)+delta;meta.st.coins=(meta.st.coins||0)+delta}meta.quests.progress.coins=meta.runCoins||0}};
+const oldFinishExpansion=finish;
+finish=function(){meta.st.bestWave=Math.max(meta.st.bestWave||0,wave);meta.runCoins=0;saveMeta();oldFinishExpansion()};
+function updateModeButton(){const b=$('modePick');if(b)b.textContent='Режим: '+MODE_INFO[currentMode()].name}
+const oldRenderMenuExpansion=renderMenu;
+renderMenu=function(){oldRenderMenuExpansion();updateModeButton()};
+$('modePick')?.addEventListener('click',()=>{meta.mode=currentMode()==='normal'?'trial':currentMode()==='trial'?'cursed':'normal';saveMeta();updateModeButton();const d=$('modeDesc');if(d)d.textContent=MODE_INFO[currentMode()].desc});
+$('questBtn')?.addEventListener('click',renderQuests);
+$('evoBtn')?.addEventListener('click',renderEvolutionBook);
+$('codexBtn')?.addEventListener('click',renderCodex);
+$('statsBtn')?.addEventListener('click',renderStatistics);
+const oldLoopExpansion=loop;
+loop=function(t){oldLoopExpansion(t);const e=$('evoBadge');if(e){const v=state==='play'?activeEvolution():null;e.textContent=v?'✦ '+v.name:'';e.style.display=v?'block':'none'}};
+
+// Сохраняем новые параметры билда в слотах, чтобы элементальные улучшения не терялись.
+const snapshotExpansion0=snapshot;
+snapshot=function(){const d=snapshotExpansion0();d.stats.burn=P.burn||0;d.stats.arc=P.arc||0;d.stats.void=P.void||0;return d};
+const loadSlotExpansion0=loadSlot;
+loadSlot=function(i){loadSlotExpansion0(i);const d=readSlot(i);if(d&&d.stats){P.burn=d.stats.burn||0;P.arc=d.stats.arc||0;P.void=d.stats.void||0}};
+ACH.push(
+ ['w100','За гранью','Достичь 100-й волны',()=>wave>=100,'hat:halo'],
+ ['relic5','Коллекционер','Собрать 5 артефактов за забег',()=>artifacts.length>=5,'trail:stars'],
+ ['evo','Совершенная форма','Открыть эволюцию оружия',()=>!!activeEvolution(),'shot:plasma'],
+ ['trial','Испытатель','Дойти до 15-й волны в Астральном вызове',()=>currentMode()==='trial'&&wave>=15,'pet:star']
+);
+/* ===== end expansion ===== */
 
 async function startWithCloudSaves() {
   const tg = window.Telegram?.WebApp;
