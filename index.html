@@ -825,12 +825,12 @@ $('wrap').prepend(gl.domElement);
 const scene=new T3.Scene(),cam=new T3.PerspectiveCamera(50,1,.1,200);
 scene.background=new T3.Color('#101a35');scene.fog=new T3.Fog('#101a35',38,110);
 // Более яркое заполнение, чтобы тени сохраняли детали и окружение не проваливалось в чёрный.
-const hemi=new T3.HemisphereLight('#a9c5ff','#34402f',1.05);scene.add(hemi);
-scene.add(new T3.AmbientLight('#8295c8',.34));
+const hemi=new T3.HemisphereLight('#a9c5ff','#34402f',.55);scene.add(hemi);
+scene.add(new T3.AmbientLight('#8295c8',.22));
 const sun=new T3.DirectionalLight('#fff0d6',1.25);sun.position.set(-22,38,24);sun.target.position.set(W/2,0,H/2);
 sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:.5,far:100});sun.shadow.bias=-.00025;sun.shadow.normalBias=.025;scene.add(sun,sun.target);
-const fill=new T3.DirectionalLight('#7ca9ff',.52);fill.position.set(26,18,-20);scene.add(fill);
+const fill=new T3.DirectionalLight('#7ca9ff',.3);fill.position.set(26,18,-20);scene.add(fill);
 const lamp=new T3.PointLight('#ffc27a',2.05,17,1.25),flash=new T3.PointLight('#59f3ff',0,9,1.8);scene.add(lamp,flash);
 const flyGeo=new T3.BufferGeometry(),flyBase=Array.from({length:140},()=>[R()*W,.3+R()*1.8,R()*H,R()*6.28]);
 flyGeo.setAttribute('position',new T3.Float32BufferAttribute(new Float32Array(420),3));
@@ -839,7 +839,7 @@ function night(){
  const t=performance.now()/1000,a=flyGeo.attributes.position;
  flyBase.forEach(([X,Y,Z,q],i)=>a.setXYZ(i,X+Math.sin(t*.6+q)*.9,Y+Math.sin(t*1.7+q*3)*.25,Z+Math.cos(t*.5+q*2)*.9));
  a.needsUpdate=true;
- lamp.position.set(P.x,2.4,P.y+.4);lamp.intensity=2.05+Math.sin(t*9)*.08+Math.sin(t*23)*.05;
+ lamp.position.set(P.x,2.4,P.y+.4);lamp.intensity=.9+Math.sin(t*9)*.08+Math.sin(t*23)*.05;
  flash.position.set(P.x,1,P.y);flash.intensity=state=='play'&&P.cd>1/P.rate-.08?1.6:0;
 }
 const mats={},mat=(c,e)=>mats[c+e]||(mats[c+e]=new T3.MeshLambertMaterial({color:c,emissive:e?c:'#000',flatShading:true}));
@@ -1022,7 +1022,7 @@ function draw(){
  mates.forEach(o=>{if(o.hp<=0)return;const[a,b]=to(o.x,2.3,o.y);x.fillStyle='#000a';x.fillRect(a-18,b,36,5);x.fillStyle='#8dff6a';x.fillRect(a-18,b,36*Math.min(1,o.hp/o.max),5)});
  for(const o of fx)if(o.t.match(/[0-9А-Я]/)){const[a,b]=to(o.x,1.8,o.y);x.fillStyle=o.c;x.strokeText(o.t,a,b);x.fillText(o.t,a,b)}
  if(state!='menu'){
-  if(mini.map!==map){mini.map=map;const c=mini.getContext('2d');for(let i=0;i<W*H;i++){c.fillStyle=['#35602f','#d8def0','#9aa0aa','#1d8a46'][map[i]];c.fillRect(i%W*2,(i/W|0)*2,2,2)}}
+  if(mini.map!==map){mini.map=map;const c=mini.getContext('2d');for(let i=0;i<W*H;i++){c.fillStyle=MINI[biome()][map[i]];c.fillRect(i%W*2,(i/W|0)*2,2,2)}}
   const a=10,b=h-H*2-10,dot=(X,Y,r,c)=>{x.fillStyle=c;x.fillRect(a+X*2-r,b+Y*2-r,r*2,r*2)};
   x.drawImage(mini,a,b);for(const f of foes)dot(f.x,f.y,2,'#ff3355');dot(P.x,P.y,3,'#59f3ff');
  }
@@ -1078,12 +1078,12 @@ const hd=msaa?new T3.WebGLMultisampleRenderTarget(4,4):new T3.WebGLRenderTarget(
 const bu={src:{value:null},step:{value:new T3.Vector2()},cut:{value:0}};
 const blur=pass(bu,`uniform sampler2D src;uniform vec2 step,px;uniform float cut;
 void main(){vec2 uv=gl_FragCoord.xy*px;vec3 c=vec3(0.);
- for(int i=-4;i<=4;i++){vec3 s=texture2D(src,uv+step*float(i)).rgb;s*=mix(1.,smoothstep(.55,.95,max(s.r,max(s.g,s.b))),cut);c+=s*(5.-abs(float(i)));}
+ for(int i=-4;i<=4;i++){vec3 s=texture2D(src,uv+step*float(i)).rgb;s*=mix(1.,smoothstep(.72,1.,max(s.r,max(s.g,s.b))),cut);c+=s*(5.-abs(float(i)));}
  gl_FragColor=vec4(c/25.,1.);}`);
 bu.px={value:new T3.Vector2()};
 const fu={a:{value:hd.texture},b:{value:bA.texture},px:{value:new T3.Vector2()}};
 const final=pass(fu,`uniform sampler2D a,b;uniform vec2 px;
-void main(){vec2 uv=gl_FragCoord.xy*px;vec3 c=texture2D(a,uv).rgb+texture2D(b,uv).rgb*1.35;
+void main(){vec2 uv=gl_FragCoord.xy*px;vec3 c=texture2D(a,uv).rgb+texture2D(b,uv).rgb*.45;
  c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,1.18);c=c/(1.+c*.22)*1.22;
  c*=mix(vec3(.9,.95,1.12),vec3(1.08,1.02,.94),smoothstep(.1,.7,c.g));
  c*=1.-.32*pow(length(uv-.5)*1.25,2.5);gl_FragColor=vec4(c,1.);}`);
@@ -1104,7 +1104,7 @@ function renderView(w,h){
  const view=ascii?ortho:cam;
  for(const o of world.children)if(o.geometry===blade)o.visible=!ascii;
  flies.visible=!ascii;
- if(ascii){lamp.intensity=1.25;sun.intensity=1.0;renderAscii()}else{sun.intensity=1.25;sun.castShadow=!gfx;gfx?gl.render(scene,cam):renderPretty()}
+ if(ascii){lamp.intensity=1.25;sun.intensity=1.0;renderAscii()}else{sun.intensity=.65;sun.castShadow=!gfx;gfx?gl.render(scene,cam):renderPretty()}
  const q=new T3.Vector3(),ring=(a,b,r,c)=>{q.set(a,0,b).project(view);x.strokeStyle=c;x.lineWidth=2.5;x.beginPath();x.ellipse((q.x+1)*w/2,(1-q.y)*h/2,r,r*.5,0,0,7);x.stroke()};
  const u=Math.min(w,h)/28;
  ring(P.x,P.y,u,'#59f3ff');for(const f of foes)ring(f.x,f.y,u*f.r*2,f.el?'#ffd23f':f.wind>0?'#ffc857':'#ff4f7b');
@@ -1278,14 +1278,14 @@ function bosses(dt){
  }
 }
 // биомы меняются каждые 10 волн
-const BIOMES=[['Поляна',null,'#070b1f','#2f7d3a','#48a447','#79c443'],['Ледяной лес','#b9d4ea','#14243d','#8fb8c8','#dcefff','#cfe8f5'],['Пустошь','#8a5a38','#21100c','#6b4a2a','#8a6a35','#b08a45'],['Астрал','#2b2158','#120828','#5b3fa8','#c48bff','#5ff5e0']];
+const BIOMES=[['Поляна',null,'#070b1f','#2f7d3a','#48a447','#79c443'],['Ледяной лес','#6f8fae','#14243d','#8fb8c8','#dcefff','#cfe8f5'],['Пустошь','#8a5a38','#21100c','#6b4a2a','#8a6a35','#b08a45'],['Астрал','#2b2158','#120828','#5b3fa8','#c48bff','#5ff5e0']];
+const MINI=[['#35602f','#d8def0','#9aa0aa','#1d8a46'],['#b9d4ea','#ffffff','#7d8fa8','#6f9fb5'],['#8a5a38','#d8c0a0','#5e4636','#8a6a35'],['#2b2158','#d8ccff','#7a6aa8','#8a4fd0']];
 const biome=()=>Math.max(0,(wave-1)/10|0)%4;
 let shownB=-1,shownW=null;
 function paintBiome(){
  const i=biome();if(i==shownB&&shownW===world)return;
- if(shownW===world&&shownB>=0&&i==0){build()}
- const[name,ground,sky,a,b,c]=BIOMES[i];if(shownB>=0&&i!=shownB&&state=='play')say(name,P.x,P.y-3,'#7fe3ff',3);
- if(ground){const m=world.children[0].material;m.vertexColors=false;m.color.set(ground);m.needsUpdate=true}
+  const[name,ground,sky,a,b,c]=BIOMES[i];if(shownB>=0&&i!=shownB&&state=='play')say(name,P.x,P.y-3,'#7fe3ff',3);
+ const gr=world.children[0].material;gr.vertexColors=!ground;gr.color.set(ground||'#ffffff');gr.needsUpdate=true;mini.map=null;
  mat('#2f7d3a').color.set(a);mat('#48a447').color.set(b);mat('#79c443').color.set(c);scene.background.set(sky);scene.fog.color.set(sky);shownB=i;shownW=world;
 }
 // синергии
@@ -1435,8 +1435,8 @@ meta.st = meta.st || {};
 meta.quests = meta.quests || {day:'',done:[],progress:{}};
 if(!Array.isArray(meta.quests.done))meta.quests.done=[];
 if(!meta.quests.progress||typeof meta.quests.progress!=='object')meta.quests.progress={};
-if(!MODE_INFO[meta.mode])meta.mode='normal';
 const MODE_INFO={normal:{name:'Обычный',desc:'Сбалансированное прохождение.'},trial:{name:'Астральный вызов',desc:'Враги крепче и опаснее, награды за убийства выше.'},cursed:{name:'Проклятый забег',desc:'Враги намного опаснее, но за убийства чаще выпадают монеты.'}};
+if(!MODE_INFO[meta.mode])meta.mode='normal';
 function currentMode(){return MODE_INFO[meta.mode]?meta.mode:'normal'}
 const difficultyBase=difficulty;
 difficulty=function(w=wave){const d=difficultyBase(w);if(currentMode()==='trial'){d.count=Math.min(145,Math.round(d.count*1.12));d.hp*=1.24;d.damage*=1.12;d.elite=Math.min(.22,d.elite+.035);d.spawnGap=Math.max(.22,d.spawnGap*.92)}else if(currentMode()==='cursed'){d.count=Math.min(150,Math.round(d.count*1.1));d.hp*=1.38;d.damage*=1.24;d.speed*=1.08;d.elite=Math.min(.25,d.elite+.055);d.spawnGap=Math.max(.2,d.spawnGap*.9)}return d};
@@ -1499,4 +1499,106 @@ finish=function(){meta.st.bestWave=Math.max(meta.st.bestWave||0,wave);meta.runCo
 function updateModeButton(){const b=$('modePick');if(b)b.textContent='Режим: '+MODE_INFO[currentMode()].name}
 const oldRenderMenuExpansion=renderMenu;
 renderMenu=function(){oldRenderMenuExpansion();updateModeButton()};
-$('modePick')?.addEventListener('click',()=>{meta.mode=currentMode()===
+$('modePick')?.addEventListener('click',()=>{meta.mode=currentMode()==='normal'?'trial':currentMode()==='trial'?'cursed':'normal';saveMeta();updateModeButton();const d=$('modeDesc');if(d)d.textContent=MODE_INFO[currentMode()].desc});
+$('questBtn')?.addEventListener('click',renderQuests);
+$('evoBtn')?.addEventListener('click',renderEvolutionBook);
+$('codexBtn')?.addEventListener('click',renderCodex);
+$('statsBtn')?.addEventListener('click',renderStatistics);
+const oldLoopExpansion=loop;
+loop=function(t){oldLoopExpansion(t);const e=$('evoBadge');if(e){const v=state==='play'?activeEvolution():null;e.textContent=v?'✦ '+v.name:'';e.style.display=v?'block':'none'}};
+
+// Сохраняем новые параметры билда в слотах, чтобы элементальные улучшения не терялись.
+const snapshotExpansion0=snapshot;
+snapshot=function(){const d=snapshotExpansion0();d.stats.burn=P.burn||0;d.stats.arc=P.arc||0;d.stats.void=P.void||0;return d};
+const loadSlotExpansion0=loadSlot;
+loadSlot=function(i){
+ const previous=readSlot(i);
+ if(i<0||!previous){meta.runCoins=0;if(meta.quests?.progress)meta.quests.progress.coins=0;saveMeta()}
+ loadSlotExpansion0(i);
+ const d=readSlot(i);P.burn=Number(d?.stats?.burn)||0;P.arc=Number(d?.stats?.arc)||0;P.void=Number(d?.stats?.void)||0;
+};
+ACH.push(
+ ['w100','За гранью','Достичь 100-й волны',()=>wave>=100,'hat:halo'],
+ ['relic5','Коллекционер','Собрать 5 артефактов за забег',()=>artifacts.length>=5,'trail:stars'],
+ ['evo','Совершенная форма','Открыть эволюцию оружия',()=>!!activeEvolution(),'shot:plasma'],
+ ['trial','Испытатель','Дойти до 15-й волны в Астральном вызове',()=>currentMode()==='trial'&&wave>=15,'pet:star']
+);
+/* ===== end expansion ===== */
+
+async function startWithCloudSaves() {
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
+
+  if (tg?.initData) {
+    try {
+      const result = await cloudRequest('load');
+      const cloudData = result.saveData;
+
+      if (cloudData && typeof cloudData === 'object' && !Array.isArray(cloudData)) {
+        // Облако — основной источник прогресса. Локальная копия обновляется из облака.
+        for (const key of cloudKeys()) localStorage.removeItem(key);
+        for (const [key, value] of Object.entries(cloudData)) {
+          if ((key.startsWith('astral_outcast') || key === 'ab') &&
+              typeof value === 'string') {
+            originalStorageSetItem.call(localStorage, key, value);
+          }
+        }
+        try {
+          const savedMeta = JSON.parse(localStorage.getItem('astral_outcast_meta') || 'null');
+          if (savedMeta) meta = {
+            ...meta, ...savedMeta,
+            weapons: savedMeta.weapons || ['blaster'],
+            mastery: savedMeta.mastery || {},
+            lv: savedMeta.lv || {},
+            ach: savedMeta.ach || [],
+            cxp: savedMeta.cxp || {},
+            br: savedMeta.br || {}
+          };
+        } catch {}
+        meta.st=meta.st||{};meta.quests=meta.quests||{day:'',done:[],progress:{}};if(!Array.isArray(meta.quests.done))meta.quests.done=[];if(!meta.quests.progress||typeof meta.quests.progress!=='object')meta.quests.progress={};if(!MODE_INFO[meta.mode])meta.mode='normal';
+        console.info('[CloudSave] Прогресс загружен из облака');
+      } else {
+        // Первый вход: переносим существующий локальный прогресс в облако.
+        const localBundle = makeCloudBundle();
+        if (Object.keys(localBundle).length) {
+          await cloudRequest('save', localBundle);
+          console.info('[CloudSave] Старый локальный прогресс перенесён в облако');
+        }
+      }
+      cloudReady = true;
+    } catch (error) {
+      console.error('[CloudSave] Ошибка загрузки. Оставляем локальное сохранение:', error);
+      cloudReady = true;
+    }
+  } else {
+    console.info('[CloudSave] Telegram initData отсутствует — игра работает локально');
+  }
+
+  reset();
+  renderMenu();
+  $('pauseBtn').style.display = 'none';
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('pagehide', () => {
+  // Последняя попытка отправить данные; основное сохранение выполняется заранее с debounce.
+  if (cloudReady && window.Telegram?.WebApp?.initData) {
+    const body = JSON.stringify({
+      initData: window.Telegram.WebApp.initData,
+      action: 'save',
+      saveData: makeCloudBundle()
+    });
+    try {
+      navigator.sendBeacon(CLOUD_SAVE_URL, new Blob([body], { type: 'application/json' }));
+    } catch {}
+  }
+});
+
+startWithCloudSaves();
+
+</script>
+</body>
+</html>
