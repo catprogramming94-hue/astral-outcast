@@ -1253,7 +1253,155 @@ const menu0=renderMenu;renderMenu=()=>{menu0();const id=myClsMenu(),l=clvl(id),b
 const myClsMenu=()=>CLASSES[meta.cls]?meta.cls:'assault';
 const draw0=draw;draw=()=>{paintBiome();draw0()};
 
-reset();renderMenu();$('pauseBtn').style.display='none';requestAnimationFrame(loop);
+
+// ---- ОБЛАЧНЫЕ СОХРАНЕНИЯ TELEGRAM + SUPABASE ----
+// Локальные сохранения остаются резервной копией.
+// В облако отправляются только игровые ключи, начинающиеся с astral_outcast, и рекорд ab.
+const CLOUD_SAVE_URL = 'https://oxqxbhikdnldwqsqiykf.supabase.co/functions/v1/smooth-function';
+let cloudReady = false;
+let cloudTimer = 0;
+let cloudBusy = false;
+let cloudAgain = false;
+
+function cloudKeys() {
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && (key.startsWith('astral_outcast') || key === 'ab')) keys.push(key);
+  }
+  return keys;
+}
+
+function makeCloudBundle() {
+  const bundle = {};
+  for (const key of cloudKeys()) {
+    const value = localStorage.getItem(key);
+    if (value !== null) bundle[key] = value;
+  }
+  return bundle;
+}
+
+async function cloudRequest(action, saveData) {
+  const initData = window.Telegram?.WebApp?.initData;
+  if (!initData) throw new Error('Открой игру через Telegram-бота');
+
+  const response = await fetch(CLOUD_SAVE_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ initData, action, saveData })
+  });
+
+  let result = {};
+  try { result = await response.json(); } catch {}
+  if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
+  return result;
+}
+
+function scheduleCloudSave() {
+  if (!cloudReady || !window.Telegram?.WebApp?.initData) return;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(async () => {
+    if (cloudBusy) { cloudAgain = true; return; }
+    cloudBusy = true;
+    try {
+      await cloudRequest('save', makeCloudBundle());
+      console.info('[CloudSave] Сохранение отправлено');
+    } catch (error) {
+      console.warn('[CloudSave] Не удалось сохранить:', error);
+    } finally {
+      cloudBusy = false;
+      if (cloudAgain) {
+        cloudAgain = false;
+        scheduleCloudSave();
+      }
+    }
+  }, 1200);
+}
+
+// Перехватываем изменения игровых ключей, чтобы сохранялись не только слоты,
+// но и общие монеты, достижения, косметика и прочий прогресс.
+const originalStorageSetItem = Storage.prototype.setItem;
+Storage.prototype.setItem = function(key, value) {
+  originalStorageSetItem.call(this, key, value);
+  if (this === localStorage &&
+      (String(key).startsWith('astral_outcast') || String(key) === 'ab')) {
+    scheduleCloudSave();
+  }
+};
+
+async function startWithCloudSaves() {
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
+
+  if (tg?.initData) {
+    try {
+      const result = await cloudRequest('load');
+      const cloudData = result.saveData;
+
+      if (cloudData && typeof cloudData === 'object' && !Array.isArray(cloudData)) {
+        // Облако — основной источник прогресса. Локальная копия обновляется из облака.
+        for (const key of cloudKeys()) localStorage.removeItem(key);
+        for (const [key, value] of Object.entries(cloudData)) {
+          if ((key.startsWith('astral_outcast') || key === 'ab') &&
+              typeof value === 'string') {
+            originalStorageSetItem.call(localStorage, key, value);
+          }
+        }
+        try {
+          const savedMeta = JSON.parse(localStorage.getItem('astral_outcast_meta') || 'null');
+          if (savedMeta) meta = {
+            ...meta, ...savedMeta,
+            weapons: savedMeta.weapons || ['blaster'],
+            mastery: savedMeta.mastery || {},
+            lv: savedMeta.lv || {},
+            ach: savedMeta.ach || [],
+            cxp: savedMeta.cxp || {},
+            br: savedMeta.br || {}
+          };
+        } catch {}
+        console.info('[CloudSave] Прогресс загружен из облака');
+      } else {
+        // Первый вход: переносим существующий локальный прогресс в облако.
+        const localBundle = makeCloudBundle();
+        if (Object.keys(localBundle).length) {
+          await cloudRequest('save', localBundle);
+          console.info('[CloudSave] Старый локальный прогресс перенесён в облако');
+        }
+      }
+      cloudReady = true;
+    } catch (error) {
+      console.error('[CloudSave] Ошибка загрузки. Оставляем локальное сохранение:', error);
+      cloudReady = true;
+    }
+  } else {
+    console.info('[CloudSave] Telegram initData отсутствует — игра работает локально');
+  }
+
+  reset();
+  renderMenu();
+  $('pauseBtn').style.display = 'none';
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('pagehide', () => {
+  // Последняя попытка отправить данные; основное сохранение выполняется заранее с debounce.
+  if (cloudReady && window.Telegram?.WebApp?.initData) {
+    const body = JSON.stringify({
+      initData: window.Telegram.WebApp.initData,
+      action: 'save',
+      saveData: makeCloudBundle()
+    });
+    try {
+      navigator.sendBeacon(CLOUD_SAVE_URL, new Blob([body], { type: 'application/json' }));
+    } catch {}
+  }
+});
+
+startWithCloudSaves();
+
 </script>
 </body>
 </html>
