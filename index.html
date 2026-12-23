@@ -37,6 +37,7 @@ summary{padding:12px;color:var(--vio);cursor:pointer}#relics{display:grid;grid-t
 #skipBtn{left:50%;bottom:24px;transform:translateX(-50%);white-space:nowrap;color:var(--amber)}
 #codeIn{width:9em;text-transform:uppercase;user-select:text;-webkit-user-select:text}#code{letter-spacing:6px}
 #wait{position:absolute;left:0;right:0;top:45%;text-align:center;pointer-events:none;color:var(--amber);text-shadow:0 0 6px #000;font-size:18px}
+#branch .sel{background:var(--amber);color:#1b1230}#extBody button{margin:4px}textarea{width:100%;height:120px;background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:12px;padding:10px;user-select:text;-webkit-user-select:text;touch-action:auto}
 </style>
 </head>
 <body>
@@ -52,6 +53,7 @@ summary{padding:12px;color:var(--vio);cursor:pointer}#relics{display:grid;grid-t
 <h1>АСТРАЛЬНЫЙ<br>ИЗГОЙ</h1>
 <div id="chips"></div><div id="classes"></div><p id="clsInfo" style="font-size:12px"></p><div id="slots"></div>
 <button id="shopBtn">Прокачка</button> <button id="wardBtn">Гардероб</button> <button id="netBtn">С друзьями</button>
+<div id="branch"></div><button id="dayBtn">Забег дня</button> <button id="topBtn">Рекорды</button> <button id="achBtn">Достижения</button> <button id="saveBtn">Сохранение</button>
 <details><summary id="artifactCount"></summary><div id="relics"></div></details>
 <p style="font-size:12px">Палец или WASD, бластер стреляет сам.</p>
 </div></div>
@@ -62,6 +64,7 @@ summary{padding:12px;color:var(--vio);cursor:pointer}#relics{display:grid;grid-t
 <div id="skins"></div>
 <p style="font-size:11px">Косметику можно купить за монеты или выбить с вождя.</p><button id="profClose">Назад</button></div></div>
 <div class="ov" id="net"><div class="box"><h1>С друзьями</h1><p>До 4 игроков. Волны и улучшения общие, карточки выбирает хост.</p><button id="hostBtn">Создать комнату</button><h1 id="code"></h1><p><input id="codeIn" maxlength="5" placeholder="Код друга" autocomplete="off"> <button id="joinBtn">Войти</button></p><p id="netStatus"></p><button id="netClose">Назад</button> <button id="netLeave">Выйти из комнаты</button></div></div>
+<div class="ov" id="ext" style="z-index:8"><div class="box"><h1 id="extTitle"></h1><div id="extBody"></div><button id="extClose">Назад</button></div></div>
 <div id="wait"></div>
 <div class="ov" id="lvl"><div class="box"><h1 id="lvlNum"></h1><p>Выбери одно улучшение</p><div id="cards"></div><button id="reroll">Заменить карточки (1 раз)</button></div></div>
 <div class="ov" id="end"><div class="box"><h1 id="et"></h1><p id="es"></p><div id="endButtons"><button id="again"></button><button id="revive" style="display:none"></button><button id="menuBtn">В главное меню</button></div></div></div>
@@ -72,7 +75,7 @@ summary{padding:12px;color:var(--vio);cursor:pointer}#relics{display:grid;grid-t
 const $=s=>document.getElementById(s),cv=$('cv'),x=cv.getContext('2d');
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
-const W=56,H=44,C=22,R=Math.random;
+const W=56,H=44,C=22;let R=Math.random;
 let map,flow,P,foes,shots,gems,fx,wave,queue,spawnT,rest,time,kills,state='menu',last=0,flowT=0,shake=0;
 let slotIndex=-1,artifacts=[],played=0,saveTick=0;
 const keys={};let joy=null;
@@ -88,7 +91,38 @@ const mapMsg=()=>({k:'map',map:Array.from(map)});
 // связь идёт через публичные MQTT-серверы: прямое соединение между телефонами не нужно
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const parse=m=>{try{return JSON.parse(m.toString())}catch{return null}};
+// ---- прямое соединение (WebRTC); MQTT нужен для знакомства и как запасной путь ----
+const RTC={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
+const pack=o=>JSON.stringify(o,(k,v)=>typeof v=='number'?Math.round(v*100)/100:v);
+const gathered=pc=>new Promise(done=>{if(pc.iceGatheringState=='complete')return done();pc.onicegatheringstatechange=()=>pc.iceGatheringState=='complete'&&done();setTimeout(done,2500)});
+const live_=dc=>dc?.readyState=='open';
+function netSend(c,o,relay){
+ o={...o,n:net.seq=(net.seq||0)+1};
+ if(live_(c.dc)&&(!o.k||o.k=='pong')){if(c.dc.bufferedAmount<65536)try{c.dc.send(pack(o));return}catch{}else return}
+ relay(o);
+}
+function onGuest(c,m,d){if(d.in&&m)m.in=d.in;if(d.p)c.send({k:'pong',p:d.p})}
+async function answer(c,sdp){try{
+ c.pc?.close();const pc=c.pc=new RTCPeerConnection(RTC);
+ pc.ondatachannel=e=>{c.dc=e.channel;c.dc.onmessage=v=>{const d=parse(v.data);if(d){c.seen=Date.now();onGuest(c,mates.find(m=>m.conn===c),d)}}};
+ await pc.setRemoteDescription({type:'offer',sdp});await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);
+ c.send({k:'rtc',sdp:pc.localDescription.sdp});
+}catch{}}
+async function offer(){try{
+ const me=net,pc=net.pc=new RTCPeerConnection(RTC),dc=net.dc=pc.createDataChannel('g',{ordered:false,maxRetransmits:0});
+ dc.onmessage=v=>{const d=parse(v.data);if(d&&net===me){net.last=Date.now();guestMsg(d)}};
+ await pc.setLocalDescription(await pc.createOffer());await gathered(pc);
+ if(net===me)net.host_.publish(net.topic+'/h',JSON.stringify({id:net.id,rtc:pc.localDescription.sdp}));
+}catch{}}
+function guestMsg(d){
+ if(d.k=='rtc'){net.pc?.setRemoteDescription({type:'answer',sdp:d.sdp}).catch(()=>{});return}
+ if(d.k=='pong'){net.rtt=Math.round(performance.now()-d.p);return}
+ // опоздавшие снимки отбрасываем
+ if(!d.k||d.k=='menu'){if(d.n<=net.n)return;net.n=d.n}
+ if(d.k!='hi'&&(d.k=='map'||d.k=='menu'||net.map))onSnap(d);
+}
 function leaveNet(){
+ net.pc?.close();for(const c of net.conns)c.pc?.close();
  if(net.guest&&net.host_)net.host_.publish(net.topic+'/h',JSON.stringify({id:net.id,bye:1}));
  else if(net.host)for(const c of net.conns)c.send({k:'bye'});
  for(const c of net.clients||[])c.end();clearTimeout(net.timer);
@@ -100,7 +134,7 @@ function open(topic,onMsg,onUp){
  net.timer=setTimeout(()=>{if(!net.clients.some(c=>c.connected))status('Сервер связи недоступен. Проверь интернет или смени сеть (Wi-Fi / мобильная).')},9000);
  return true;
 }
-function drop(c){net.conns=net.conns.filter(v=>v!==c);mates=mates.filter(v=>v.conn!==c);status('Друзей в комнате: '+net.conns.length)}
+function drop(c){c.pc?.close();net.conns=net.conns.filter(v=>v!==c);mates=mates.filter(v=>v.conn!==c);status('Друзей в комнате: '+net.conns.length)}
 function hostRoom(){
  leaveNet();const code=Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[R()*32|0]).join('');
  net.host=true;net.coins=meta.coins;net.topic='astralizgoi/v2/'+code;status('Создаю комнату…');
@@ -108,9 +142,10 @@ function hostRoom(){
   let c=net.conns.find(v=>v.id===d.id);
   if(d.bye){if(c)drop(c);return}
   if(!c){if(!d.join||net.conns.length>=3)return;
-   c={id:d.id,open:true,send:o=>client.publish(net.topic+'/g/'+d.id,JSON.stringify(o))};net.conns.push(c);mates.push(newMate(c));c.send(mapMsg());status('Друзей в комнате: '+net.conns.length)}
+   c={id:d.id,open:true,send:o=>netSend(c,o,v=>client.publish(net.topic+'/g/'+d.id,pack(v)))};net.conns.push(c);mates.push(newMate(c));c.send(mapMsg());status('Друзей в комнате: '+net.conns.length)}
   c.seen=Date.now();const m=mates.find(v=>v.conn===c);
-  if(d.in&&m)m.in=d.in;
+  if(d.rtc){answer(c,d.rtc);return}
+  onGuest(c,m,d);
   if(d.join){c.send({k:'hi'});if(d.nomap)c.send(mapMsg())}
  },()=>{if(!$('code').textContent){$('code').textContent=code;status('Отправь код друзьям. Потом закрой это окно и выбери слот.')}}))return;
 }
@@ -119,10 +154,10 @@ function joinRoom(){
  leaveNet();net.topic='astralizgoi/v2/'+code;net.id=Math.random().toString(36).slice(2,10);status('Подключаюсь…');
  const hello=c=>c.publish(net.topic+'/h',JSON.stringify({id:net.id,join:1,nomap:!net.map}));
  if(!open(net.topic+'/g/'+net.id,(client,d)=>{
-  if(!net.guest){net.guest=true;net.host_=client;net.conns=[{send:v=>client.publish(net.topic+'/h',JSON.stringify({id:net.id,in:v}))}];status('Ты в комнате. Ждём, когда хост начнёт.')}
+  if(!net.guest){net.guest=true;net.host_=client;net.up=o=>{if(live_(net.dc))net.dc.send(pack(o));else client.publish(net.topic+'/h',pack({id:net.id,...o}))};net.conns=[{send:v=>net.up({in:v})}];offer();status('Ты в комнате. Ждём, когда хост начнёт.')}
   if(client!==net.host_)return;net.last=Date.now();
   if(d.k=='bye'){leaveNet();goMenu();status('Хост вышел из комнаты.');return}
-  if(d.k!='hi'&&(d.k=='map'||d.k=='menu'||net.map))onSnap(d);
+  guestMsg(d);
  },hello))return;
  let tries=0;
  net.beat=()=>{if(net.guest){hello(net.host_);if(Date.now()-net.last>5000&&state!='menu')$('wait').textContent='Нет ответа от хоста…'}
@@ -139,7 +174,7 @@ function onSnap(d){
  const others=d.players.filter((_,i)=>i!=d.you);mates=others.map((o,i)=>{const m=mates[i]||{x:o.x,y:o.y};const{x,y,...rest}=o;return Object.assign(m,rest,{nx:x,ny:y})});
  foes=keep('f',d.foes);shots=keep('s',d.shots);gems=keep('g',d.gems);
  wave=d.wave;kills=d.kills;played=time=d.time;trader=d.trader;turrets=d.turrets||[];artifacts=d.art;
- fx.push(...d.fx);if(d.coins){meta.coins+=d.coins;saveMeta()}
+ fx.push(...d.fx);if(d.ct>(net.ct??d.ct)){meta.coins+=d.ct-net.ct;saveMeta()}net.ct=d.ct;for(const h of d.hz||[])strike(h[0],h[1],h[2],0,h[3]);
  const msg={pause:'Хост на паузе',lvl:'Команда выбирает улучшение',shop:'Хост в лавке',end:'Команда погибла'}[d.state];
  $('wait').textContent=msg||(P.hp<=0?'Ты выбыл. Вернёшься со следующей волной.':'');
 }
@@ -147,27 +182,27 @@ function hostSend(){
  const id=o=>o.id??=net.uid++,pl=o=>({x:o.x,y:o.y,hp:o.hp,max:o.max,a:o.a,inv:o.inv,cd:o.cd,skin:o.skin,nick:o.nick,hat:o.hat,trail:o.trail});
  const players=[P,...mates].map(pl);Object.assign(players[0],{xp:P.xp,need:P.need,lv:P.lv,rate:P.rate,spd:P.spd,orb:P.orb,dcd:P.dcd,skin:meta.skin,nick:myNick(),hat:meta.hat,trail:meta.trail});
  mates.forEach((m,i)=>Object.assign(players[i+1],{xp:P.xp,need:P.need,lv:P.lv,rate:P.rate,spd:P.spd,orb:0,dcd:P.dcd}));
- const d={state,players,wave,kills,time:played,art:artifacts,trader,turrets,coins:meta.coins>net.coins?meta.coins-net.coins:0,
+ const d={state,players,wave,kills,time:played,art:artifacts,trader,turrets,ct:net.earned=(net.earned||0)+Math.max(0,meta.coins-net.coins),hz:net.hzq,
   foes:foes.map(f=>({id:id(f),t:f.t,x:f.x,y:f.y,hp:f.hp,mh:f.mh,c:f.c,r:f.r,spd:f.spd,hit:f.hit,wind:f.wind,dash:f.dash,mx:f.mx,my:f.my,el:f.el})),
   shots:shots.map(o=>({id:id(o),x:o.x,y:o.y,vx:o.vx,vy:o.vy,c:o.c})),gems:gems.map(g=>({id:id(g),x:g.x,y:g.y,coin:g.coin,heal:g.heal,chest:g.chest,artifact:g.artifact})),
   fx:fx.filter(f=>!f.sent&&(f.ring||/[0-9А-Я]/.test(f.t))).map(f=>{f.sent=1;return{...f}})};
- net.coins=meta.coins;
+ net.coins=meta.coins;net.hzq=[];
  mates.forEach((m,i)=>{if(!m.conn.open)return;if(m.mapRef!==map){m.mapRef=map;m.conn.send(mapMsg())}m.conn.send({...d,you:i+1})});
 }
 function netStep(dt){
  net.t+=dt;
- const now=Date.now();if(now-(net.ping||0)>1500){net.ping=now;net.beat?.();if(net.host)for(const c of[...net.conns]){if(now-c.seen>20000)drop(c);else c.send({k:'hi'})}}
- if(net.host&&state!='menu'&&net.t>.1){net.t=0;hostSend()}
+ const now=Date.now();if(now-(net.ping||0)>1500){net.ping=now;net.beat?.();if(net.guest)net.up?.({p:performance.now()});if(net.host)for(const c of[...net.conns]){if(now-c.seen>20000)drop(c);else c.send({k:'hi'})}}
+ if(net.host&&state!='menu'&&net.t>(net.conns.every(c=>live_(c.dc))?.07:.14)){net.t=0;hostSend()}
  if(!net.guest||state=='menu')return;
  let[dx,dy]=input();const L=Math.max(1,Math.hypot(dx,dy));
- if(net.t>.1){net.t=0;net.conns[0]?.send({dx:dx/L,dy:dy/L,a:manual(),dash:dashN,ab:abN,cls:P.cls||meta.cls,skin:meta.skin,skins:meta.skins,nick:myNick(),hat:meta.hat,trail:meta.trail,shot:meta.shot})}
+ if(net.t>(live_(net.dc)?.05:.1)){net.t=0;net.conns[0]?.send({dx:dx/L,dy:dy/L,a:manual(),dash:dashN,ab:abN,cls:P.cls||meta.cls,skin:meta.skin,skins:meta.skins,nick:myNick(),hat:meta.hat,trail:meta.trail,shot:meta.shot})}
  const q=Math.min(1,dt*14);
  for(const o of[...mates,...foes,...shots,...gems]){o.x+=(o.nx-o.x)*q;o.y+=(o.ny-o.y)*q}
  // своё движение предсказываем сразу, затем мягко сверяем с хостом
  if(P.hp>0)move(P,dx/L*P.spd*dt,dy/L*P.spd*dt,.3);
  P.vx=dx/L*P.spd;P.vy=dy/L*P.spd;
  const off=Math.hypot(P.nx-P.x,P.ny-P.y),k=off>2?1:Math.min(1,dt*(off>.6?6:1.5));P.x+=(P.nx-P.x)*k;P.y+=(P.ny-P.y)*k;
- for(const p of fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}fx=fx.filter(p=>p.l>0);shake-=dt;
+ for(const p of fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}fx=fx.filter(p=>p.l>0);shake-=dt;hazards(dt);
 }
 function input(){
  if(joy)return[(joy.x-joy.sx)/40,(joy.y-joy.sy)/40];
@@ -594,7 +629,7 @@ function dropArtifact(a,b){const pool=RELICS.filter(r=>!artifacts.includes(r.id)
 function grantArtifact(id){const r=RELICS.find(v=>v.id===id);if(!r||artifacts.includes(id))return;artifacts.push(id);r.apply();say('АРТЕФАКТ: '+r.name,P.x,P.y-1,r.color,1.8);beep(1100,.25,.06,'triangle');saveGame()}
 // ---- монеты и лавка: кошелёк и покупки общие для всех слотов ----
 let meta={coins:0,lv:{}},trader=null,traderMesh=null,shopBack='menu';
-try{const m=JSON.parse(localStorage.getItem('astral_outcast_meta'));if(m)meta={cls:m.cls||'assault',xp:m.xp||0,pet:m.pet||'',hat:m.hat||'',trail:m.trail||'',shot:m.shot||'',coins:m.coins||0,lv:m.lv||{},st:m.st||{},skins:m.skins||[],skin:m.skin||'',weapons:m.weapons||['blaster'],mastery:m.mastery||{},activeWeapon:m.activeWeapon||'blaster'}}catch{}
+try{const m=JSON.parse(localStorage.getItem('astral_outcast_meta'));if(m)meta={cxp:m.cxp||{},br:m.br||{},ach:m.ach||[],cls:m.cls||'assault',xp:m.xp||0,pet:m.pet||'',hat:m.hat||'',trail:m.trail||'',shot:m.shot||'',coins:m.coins||0,lv:m.lv||{},st:m.st||{},skins:m.skins||[],skin:m.skin||'',weapons:m.weapons||['blaster'],mastery:m.mastery||{},activeWeapon:m.activeWeapon||'blaster'}}catch{}
 meta.weapons=meta.weapons||['blaster'];meta.mastery=meta.mastery||{};meta.activeWeapon=WEAPON_SAFE(meta.activeWeapon);
 function WEAPON_SAFE(id){return id&&['blaster','scatter','rail','storm','lance','nova','repeater'].includes(id)?id:'blaster'}
 const saveMeta=()=>{try{localStorage.setItem('astral_outcast_meta',JSON.stringify(meta))}catch{}};
@@ -1014,6 +1049,7 @@ function loop(t){
  if(state=='play'){dashCd-=dt;abCd-=dt}
  const ab=$('abBtn');ab.style.display=state=='play'&&P.hp>0?'block':'none';ab.style.opacity=abCd>0?.45:1;
  const abText=abCd>0?Math.ceil(abCd)+' с':cls(P.cls||meta.cls).ab;if(ab.textContent!=abText)ab.textContent=abText;
+ aimBtn.style.display=state=='play'&&matchMedia('(pointer:fine)').matches?'block':'none';
  $('dashBtn').style.display=state=='play'&&P.hp>0?'block':'none';
  $('dashBtn').style.opacity=dashCd>0?.35:1;
  if(state=='play'&&!net.guest){
@@ -1027,7 +1063,7 @@ function loop(t){
  $('skipBtn').style.display=state=='play'&&trader&&!net.guest?'block':'none';
  $('pauseBtn').textContent=net.guest?'Выйти':'Ⅱ Пауза';
  const line=(v,m,c,t)=>`<div class="row"><div class="track"><i style="width:${Math.max(0,Math.min(100,v/m*100))}%;background:var(${c})"></i></div>${t}</div>`;
- $('hud').innerHTML=line(P.hp,P.max,'--red',`${Math.max(0,Math.ceil(P.hp))} / ${P.max}`)+line(P.xp,P.need,'--cyan',`ур. ${P.lv}`)+`<div class="info">Волна ${wave} · Враги ${foes.length+queue.length} · Убито ${kills}</div><div class="info" style="color:var(--amber)">¤ ${meta.coins} &nbsp;◆ ${artifacts.length}/${RELICS.length} &nbsp;${fmtTime(played)}</div>`;
+ $('hud').innerHTML=line(P.hp,P.max,'--red',`${Math.max(0,Math.ceil(P.hp))} / ${P.max}`)+line(P.xp,P.need,'--cyan',`ур. ${P.lv}`)+`<div class="info">Волна ${wave} · Враги ${foes.length+queue.length} · Убито ${kills}${net.guest?` · пинг ${net.rtt??'…'} мс, ${live_(net.dc)?'напрямую':'через сервер'}`:''}</div><div class="info" style="color:var(--amber)">¤ ${meta.coins} &nbsp;◆ ${artifacts.length}/${RELICS.length} &nbsp;${fmtTime(played)}</div>`;
  requestAnimationFrame(loop);
 }
 tg?.BackButton?.onClick(()=>{if(state==='play'||state==='pause')pause();else tg.BackButton.hide();});
@@ -1051,10 +1087,17 @@ addEventListener('keyup',e=>keys[e.code]=0);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;joy=stick=null});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state=='play'&&!net.guest)pause()});
 // первый палец двигает, второй целится; на ПК прицел за мышью
-let stick=null,mouse=null;
+let stick=null,mouse=null,autoAim=true;
+try{autoAim=localStorage.getItem('aim')!='0'}catch{}
+const aimBtn=document.createElement('button');
+aimBtn.style.cssText='position:absolute;z-index:5;right:16px;bottom:24px;display:none;font-size:12px';$('wrap').append(aimBtn);
+const aimText=()=>aimBtn.textContent=autoAim?'Автоприцел (F)':'Прицел мышью (F)';aimText();
+function toggleAim(){autoAim=!autoAim;aimText();try{localStorage.setItem('aim',autoAim?'1':'0')}catch{}}
+aimBtn.onclick=()=>{toggleAim();aimBtn.blur()};
+addEventListener('keydown',e=>{if(e.code=='KeyF'&&!e.repeat&&e.target.tagName!='INPUT'&&e.target.tagName!='TEXTAREA')toggleAim()});
 function manual(){
  if(stick){const dx=stick.x-stick.sx,dy=stick.y-stick.sy;return Math.hypot(dx,dy)>12?Math.atan2(dy,dx):null}
- if(!mouse)return null;
+ if(!mouse||autoAim)return null;
  const r=cv.getBoundingClientRect();
  const view=ascii?ortho:cam,v=new T3.Vector3((mouse.x-r.left)/r.width*2-1,1-(mouse.y-r.top)/r.height*2,.5).unproject(view);
  const from=ascii?v.clone():cam.position,dir=ascii?view.getWorldDirection(new T3.Vector3()):v.sub(cam.position),t=(.75-from.y)/dir.y;
@@ -1113,6 +1156,103 @@ function renderSkins(){
 $('profBtn').onclick=openProfile;
 {const u=tg?.initDataUnsafe?.user,b=$('profBtn');b.textContent=[...(u?.first_name||'Игрок')][0];
  if(u?.photo_url){const i=new Image;i.alt='';i.style.cssText='width:100%;height:100%;object-fit:cover;display:block';i.onload=()=>b.replaceChildren(i);i.src=u.photo_url}}$('profClose').onclick=()=>$('prof').classList.remove('on');
+
+// ==== дополнения: боссы, биомы, синергии, ветки классов, события, забег дня, достижения, перенос ====
+let hz=[],daily=false,ev={},syn={},achT=0,side={x:0,y:0};
+meta.cxp??={};meta.br??={};meta.ach??=[];
+const today=()=>new Date().toISOString().slice(0,10);
+function strike(a,b,r,dmg,c,done){const m=new T3.Mesh(new T3.CircleGeometry(r,24),new T3.MeshBasicMaterial({color:c,transparent:true,opacity:.3,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(a,.08,b);scene.add(m);if(net.host)(net.hzq??=[]).push([a,b,r,c]);hz.push({x:a,y:b,r,dmg,c,m,t:1.2,done})}
+function hazards(dt){
+ for(const h of hz){h.m.material.opacity=.65-h.t*.35;if((h.t-=dt)>0)continue;
+  for(const o of team())if(o.inv<0&&Math.hypot(o.x-h.x,o.y-h.y)<h.r){o.hp-=o.max*h.dmg*(1-Math.min(.75,P.armor));o.inv=.6}
+  burst(h.x,h.y,h.c,18);shake=.2;h.done?.();scene.remove(h.m);h.m.geometry.dispose();h.m.material.dispose()}
+ hz=hz.filter(h=>h.t>0);
+}
+const BOSS=['Призыватель','Крушитель','Прыгун'];
+function bosses(dt){
+ for(const f of foes){if(f.t!='Ж'||f.dead)continue;
+  if(f.mode==null){f.mode=wave%10?-1:(wave/10-1)%3;if(f.mode>=0){f.bt=3;say(BOSS[f.mode].toUpperCase()+'!',P.x,P.y-4,'#ff4f7b',3)}}
+  if(f.mode<0||(f.bt-=dt)>0)continue;f.bt=4.5;const T=nearest(f);
+  if(f.mode==0)for(let i=0;i<8;i++){const X=f.x+Math.cos(i*.785)*1.5,Y=f.y+Math.sin(i*.785)*1.5;if(!wall(X,Y))addFoe('j',X,Y)}
+  if(f.mode==1){strike(T.x,T.y,2.4,.25,'#ff4f7b');for(let i=0;i<4;i++)strike(T.x+(R()-.5)*9,T.y+(R()-.5)*9,1.6,.18,'#ff9d4f')}
+  if(f.mode==2){const X=T.x,Y=T.y;strike(X,Y,3,.3,'#c48bff',()=>{if(!f.dead&&!wall(X,Y)){f.x=X;f.y=Y}})}
+ }
+}
+// биомы меняются каждые 10 волн
+const BIOMES=[['Поляна',null,'#070b1f','#2f7d3a','#48a447','#79c443'],['Ледяной лес','#b9d4ea','#14243d','#8fb8c8','#dcefff','#cfe8f5'],['Пустошь','#8a5a38','#21100c','#6b4a2a','#8a6a35','#b08a45'],['Астрал','#2b2158','#120828','#5b3fa8','#c48bff','#5ff5e0']];
+const biome=()=>Math.max(0,(wave-1)/10|0)%4;
+let shownB=-1,shownW=null;
+function paintBiome(){
+ const i=biome();if(i==shownB&&shownW===world)return;
+ if(shownW===world&&shownB>=0&&i==0){build()}
+ const[name,ground,sky,a,b,c]=BIOMES[i];if(shownB>=0&&i!=shownB&&state=='play')say(name,P.x,P.y-3,'#7fe3ff',3);
+ if(ground){const m=world.children[0].material;m.vertexColors=false;m.color.set(ground);m.needsUpdate=true}
+ mat('#2f7d3a').color.set(a);mat('#48a447').color.set(b);mat('#79c443').color.set(c);scene.background.set(sky);scene.fog.color.set(sky);shownB=i;shownW=world;
+}
+// синергии
+const SYN=[['Ледяные осколки','крио + взрыв',()=>P.frost&&P.boom],['Грозовой рой','молния + дроны',()=>P.zap&&P.orb],['Второе дыхание','вампиризм + регенерация',()=>P.vamp&&P.regen]];
+function synergies(dt){
+ SYN.forEach(([n,d,ok],i)=>{if(ok()&&!syn[i]){syn[i]=1;say('СИНЕРГИЯ: '+n,P.x,P.y-3,'#8fecb4',3)}});
+ if(SYN[1][2]()&&(ev.zt=(ev.zt||0)-dt)<0){ev.zt=2;fx.push({t:'',ring:1,x:P.x,y:P.y,vx:0,vy:0,l:.4,c:'#7df9ff'});for(const f of foes.filter(f=>!f.dead&&Math.hypot(f.x-P.x,f.y-P.y)<3.5))hurt(f,P.dmg)}
+ if(SYN[2][2]()&&P.hp>0&&P.hp<P.max*.3)P.hp+=P.regen*2*dt;
+}
+const onHit0=onHit;onHit=(f,s)=>{onHit0(f,s);if(!s.shard&&SYN[0][2]()&&R()<.12)for(let i=0;i<5;i++){const a=i*1.256+R();shots.push({x:f.x,y:f.y,vx:Math.cos(a)*12,vy:Math.sin(a)*12,l:.35,p:0,dmg:P.dmg*.5,c:'#bde0fe',shard:1,hit:new Set([f])})}};
+// уровни и ветки классов
+const myCls=()=>CLASSES[P?.cls]?P.cls:CLASSES[meta.cls]?meta.cls:'assault';
+const clvl=id=>Math.min(10,Math.sqrt((meta.cxp[id]||0)/100)|0);
+const ability0=ability;ability=()=>{const was=abCd;ability0();if(was<=0&&abCd>0){const id=myCls(),br=meta.br[id];abCd*=(1-clvl(id)*.02)*(br==1?1.2:br==2?.7:1)}};
+const cast0=cast;cast=(o,id)=>{cast0(o,id);if(o===P&&meta.br[myCls()]==1){if(id=='engineer')turrets.push({x:o.x+1,y:o.y,l:10,cd:.15});else cls(id).cast(o)}};
+// случайные события
+function newEvent(){
+ ev.meteor=0;if(wave<3||R()>.25)return;const k=R()*3|0;
+ if(k==0){ev.meteor=8;say('МЕТЕОРИТНЫЙ ДОЖДЬ',P.x,P.y-5,'#ff9d4f',3)}
+ if(k==1){queue.splice(2,0,'v');ev.gold=1;say('ЗОЛОТОЙ ГОБЛИН',P.x,P.y-5,'#ffd23f',3)}
+ if(k==2&&!ev.chest){const X=P.x+(R()<.5?-4:4),Y=P.y;if(!wall(X,Y)){const m=mesh(box,'#8b2fc9',.7,.5,.5,X,.35,Y,scene,1);ev.chest={x:X,y:Y,m};say('ПРОКЛЯТЫЙ СУНДУК: +25% урона, −15% HP',X,Y-1,'#c48bff',4)}}
+}
+function events(dt){
+ if(ev.meteor>0){ev.meteor-=dt;if((ev.mt=(ev.mt||0)-dt)<0){ev.mt=.5;strike(P.x+(R()-.5)*12,P.y+(R()-.5)*10,1.5,.15,'#ff9d4f',function(){})}}
+ if(ev.gold)for(const f of foes)if(f.t=='v'){f.coin=150+wave*3;f.hp=f.mh*=4;ev.gold=0;break}
+ const c=ev.chest;if(c&&Math.hypot(P.x-c.x,P.y-c.y)<.9){P.dmg*=1.25;P.max=Math.round(P.max*.85);P.hp=Math.min(P.hp,P.max);burst(c.x,c.y,'#c48bff',25);scene.remove(c.m);ev.chest=null}
+}
+const newWave0=newWave;newWave=()=>{newWave0();newEvent()};
+const update0=update;update=dt=>{
+ const k0=kills;update0(dt);
+ if(kills>k0){const id=myCls();meta.cxp[id]=(meta.cxp[id]||0)+kills-k0}
+ if(state!='play')return;
+ bosses(dt);hazards(dt);synergies(dt);events(dt);
+ if(biome()==1){const q=Math.min(1,dt*3);side.x+=(P.vx-side.x)*q;side.y+=(P.vy-side.y)*q;move(P,(side.x-P.vx)*dt,(side.y-P.vy)*dt,.3)}
+ if((achT-=dt)<0){achT=2;achieve()}
+};
+const ACH=[['k','Охотник','1000 убийств',()=>(meta.st?.kills||0)>=1000,'pet:slime'],['w25','Выживший','волна 25',()=>wave>=25,'gold'],['w50','Легенда','волна 50',()=>wave>=50,'hat:crown'],['w75','Вне предела','волна 75',()=>wave>=75,'cosmic'],['c','Богач','5000 монет',()=>meta.coins>=5000,'trail:rainbow'],['m','Мастер класса','10 уровень класса',()=>Object.keys(CLASSES).some(i=>clvl(i)>=10),'pet:imp']];
+function achieve(){for(const[id,n,,ok,prize]of ACH)if(!meta.ach.includes(id)&&ok()){meta.ach.push(id);giveSkin(prize);saveMeta();say('ДОСТИЖЕНИЕ: '+n,P.x,P.y-2,'#ffd23f',3)}}
+// сброс при новом забеге, карта дня
+const gen0=gen;gen=()=>{if(daily){let a=+today().replace(/-/g,'');R=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}gen0();R=Math.random};
+const load0=loadSlot;loadSlot=i=>{if(i>=0)daily=false;for(const h of hz)scene.remove(h.m);hz=[];if(ev.chest)scene.remove(ev.chest.m);ev={};syn={};load0(i)};
+// окна
+function sheet(title){$('extTitle').textContent=title;const b=$('extBody');b.innerHTML='';$('ext').classList.add('on');return b}
+function add(box,tag,text,fn){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;box.append(e);return e}
+$('extClose').onclick=()=>$('ext').classList.remove('on');
+$('achBtn').onclick=()=>{const b=sheet('Достижения');for(const[id,n,d,,p]of ACH)add(b,'p',`${meta.ach.includes(id)?'✓':'○'} ${n}: ${d}. Награда: ${itemName(p)}`)};
+$('dayBtn').onclick=()=>{daily=true;loadSlot(-1)};
+function board(topic,use){if(typeof mqtt=='undefined')return;const c=mqtt.connect(BROKERS[0],{connectTimeout:8000});c.on('error',()=>{});c.on('connect',()=>use(c,topic));return c}
+const uid=()=>{let v=tg?.initDataUnsafe?.user?.id;try{v=v||localStorage.getItem('aid')||R().toString(36).slice(2,10);localStorage.setItem('aid',v)}catch{}return v};
+const finish0=finish;finish=()=>{finish0();if(!daily)return;$('revive').style.display='none';
+ let bestDay=0;try{bestDay=+localStorage.getItem('astral_outcast_day_'+today())||0}catch{}
+ if(wave<=bestDay)return;try{localStorage.setItem('astral_outcast_day_'+today(),wave)}catch{}
+ board(`astralizgoi/top1/${today()}/${uid()}`,(c,t)=>c.publish(t,JSON.stringify({n:myNick(),w:wave,k:kills}),{retain:true,qos:1},()=>c.end()))};
+$('topBtn').onclick=()=>{const b=sheet('Рекорды дня'),info=add(b,'p','Загружаю…'),rows=new Map;
+ const c=board(`astralizgoi/top1/${today()}/+`,(c,t)=>c.subscribe(t));
+ c?.on('message',(t,m)=>{const d=parse(m);if(d)rows.set(t,d)});
+ setTimeout(()=>{c?.end();info.textContent=rows.size?'':'Пока пусто или нет связи.';[...rows.values()].sort((a,b)=>b.w-a.w||b.k-a.k).slice(0,10).forEach((d,i)=>add(b,'p',`${i+1}. ${String(d.n).slice(0,18)}: волна ${+d.w||0}, убито ${+d.k||0}`))},2500)};
+const mine=k=>k=='ab'||k.startsWith('astral_outcast');
+$('saveBtn').onclick=()=>{const b=sheet('Перенос сохранения'),t=add(b,'textarea','');t.placeholder='Вставь сюда код сохранения';
+ add(b,'button','Экспорт',()=>{saveMeta();const o={};for(const k of Object.keys(localStorage))if(mine(k))o[k]=localStorage.getItem(k);t.value=btoa(unescape(encodeURIComponent(JSON.stringify(o))));t.select();navigator.clipboard?.writeText(t.value).catch(()=>{})});
+ add(b,'button','Импорт',()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob(t.value.trim())))),keys=Object.keys(o).filter(mine);if(!keys.length)throw 0;for(const k of keys)localStorage.setItem(k,o[k]);state='menu';meta=JSON.parse(o.astral_outcast_meta||'null')||meta;location.reload()}catch{add(b,'p','Код не подошёл. Скопируй его целиком.')}})};
+const menu0=renderMenu;renderMenu=()=>{menu0();const id=myClsMenu(),l=clvl(id),box=$('branch');box.innerHTML='';add(box,'p',`Уровень класса ${l}/10`+(l<3?'. Ветки с 3 уровня.':''));
+ if(l>=3)['Двойной эффект','Быстрый откат'].forEach((n,i)=>{const b=add(box,'button',n,()=>{meta.br[id]=i+1;saveMeta();renderMenu()});if(meta.br[id]==i+1)b.className='sel'})};
+const myClsMenu=()=>CLASSES[meta.cls]?meta.cls:'assault';
+const draw0=draw;draw=()=>{paintBiome();draw0()};
+
 reset();renderMenu();$('pauseBtn').style.display='none';requestAnimationFrame(loop);
 </script>
 </body>
